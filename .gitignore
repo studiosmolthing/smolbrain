@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.local
+node_modules/
+dist/
+build/
+.site/
+__pycache__/
+.idea/
+.vscode/
+coverage/
