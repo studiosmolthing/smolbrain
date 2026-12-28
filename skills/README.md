@@ -1,5 +1,5 @@
 # Skills
 
-Canonical draft instructions for reusable AI workflows. Review here before installing or copying them into a supported harness.
+Four reusable default AI workflows: [morning](morning/SKILL.md), [buddy](buddy/SKILL.md), [improve](improve/SKILL.md) and [review](review/SKILL.md).
 
-Each sibling repository is a separate working directory. Repo-local scripts or skills are not automatically shared between siblings; explicitly load or install the relevant skill and verify discovery in that harness.
+The `/skill-name` convention is a library label; invocation syntax depends on the harness. Review before installing or copying into another tool. These files are not automatically installed into sibling repositories.

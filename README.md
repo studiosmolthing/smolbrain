@@ -21,7 +21,7 @@ python3 site/build.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory .site
 ```
 
-Open http://127.0.0.1:8000. Edit a section's README and rerun the builder. Stop the server with Ctrl+C. The generated `.site/` folder is ignored; the website is not currently published.
+Open http://127.0.0.1:8000. Edit a section's README and rerun the builder. Stop the server with Ctrl+C. The generated `.site/` folder is ignored. The tracked `docs/` directory is generated for GitHub Pages. Refresh it with `python3 site/build.py --output docs` before a reviewed deployment. GitHub Pages must be configured to serve the `main` branch from `/docs`.
 
 ## Workflow
 

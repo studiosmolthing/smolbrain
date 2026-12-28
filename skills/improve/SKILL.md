@@ -1,5 +1,5 @@
 ---
-name: learn-from-mistakes
+name: improve
 description: Convert a verified recurring engineering or AI-workflow mistake into a durable regression check or a scoped skill improvement.
 ---
 
