@@ -1,30 +1,33 @@
 # SmolBrain
 
-A knowledge base for learning by building: reading notes, engineering patterns, small exercises and reusable workflows.
+A little space for what my smol brain learns, builds and wonders about.
+
+**Website:** [studiosmolthing.github.io/smolbrain](https://studiosmolthing.github.io/smolbrain/)
+
+[![SmolBrain homepage](assets/smolbrain-homepage.webp)](https://studiosmolthing.github.io/smolbrain/)
 
 ## Structure
 
 | Folder | Purpose |
 | --- | --- |
+| `blog/` | Blog articles and drafts |
 | `learning/` | Reading, algorithms, system design, patterns, AI, leadership and DevOps |
-| `skills/` | Canonical, reusable AI workflows |
-| `templates/` | Lightweight writing and planning formats |
-| `examples/` | Applied examples and runnable exercises as they are developed |
-| `site/` | Styles, navigation and static site builder |
+| `skills/` | Reusable AI skills |
+| `templates/` | Engineering and planning templates |
+| `examples/` | Applied examples and runnable exercises |
+| `site/` | Website source and static site builder |
+| `docs/` | Generated GitHub Pages website |
 
-## Local knowledge site
+## Development
 
-Python 3.10+; no third-party dependencies.
+No local setup is needed to browse the website. To regenerate the published static files after changing the site source, run:
 
 ```sh
-python3 site/build.py
-python3 -m http.server 8000 --bind 127.0.0.1 --directory .site
+python3 site/build.py --output docs
 ```
 
-Open http://127.0.0.1:8000. Edit a section's README and rerun the builder. Stop the server with Ctrl+C. The generated `.site/` folder is ignored. The tracked `docs/` directory is generated for GitHub Pages. Refresh it with `python3 site/build.py --output docs` before a reviewed deployment. GitHub Pages must be configured to serve the `main` branch from `/docs`.
+GitHub Pages serves the generated `docs/` directory.
 
-## Workflow
+## Install & use offline
 
-Read → take a note → practice → build an example → explain the trade-offs → improve the workflow.
-
-The companion SmolPlayground repository contains experiments and products; no private career data or employer-specific artifacts belong here.
+Open the website on your phone or desktop and choose **Install app**, or use Safari's **Share → Add to Home Screen** on iPhone/iPad. Open the app online once and wait for **Offline ready**. Learning notes, templates and other static content will then work without a network connection, subject to browser storage retention. External links and future live services still require internet access.

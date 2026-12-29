@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Build the static SmolBrain site from its template and topic Markdown."""
 from argparse import ArgumentParser
+from datetime import date
+from urllib.parse import urlsplit
 from html import escape
+from hashlib import sha256
+import json
 from pathlib import Path
 import re
 import shutil
@@ -15,31 +19,169 @@ SECTIONS = [
     ("devops", "DevOps"),
 ]
 
-def markdown(text: str) -> str:
-    """Render the small safe Markdown subset used by the learning notes."""
-    result, in_list = [], False
-    def inline(s):
-        return re.sub(r"`([^`]+)`", r"<code>\1</code>", escape(s))
-    for line in text.splitlines():
-        line = line.strip()
+TOPICS = {"ai": "AI", "reliability": "Reliability", "design": "System design", "devops": "DevOps", "leetcode": "LeetCode", "patterns": "Design patterns", "leadership": "Leadership", "reading": "Reading"}
+
+def safe_url(raw: str, image=False) -> str | None:
+    """Only verified public asset paths, safe hash routes and HTTPS links."""
+    if raw.startswith("assets/") and not any(c in raw for c in ("..", "\\", "?", "#")):
+        return raw if (ROOT / "site" / raw).is_file() else None
+    if not image and raw.startswith("#") and re.fullmatch(r"#[a-zA-Z0-9/_-]+", raw):
+        return raw
+    if not image and urlsplit(raw).scheme == "https" and urlsplit(raw).netloc:
+        return raw
+    return None
+
+def inline(value: str) -> str:
+    """Escape raw HTML; support only the small content-format subset."""
+    pattern = re.compile(r"(!?\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*)")
+    result, pos = [], 0
+    for match in pattern.finditer(value):
+        result.append(escape(value[pos:match.start()]))
+        token, label, target, code, bold = match.groups()
+        if label is not None:
+            is_image = token.startswith("!")
+            url = safe_url(target, is_image)
+            if not url:
+                raise ValueError(f"Unsupported or missing link: {target}")
+            if is_image:
+                result.append(f'<img class="note-image" src="{escape(url, quote=True)}" alt="{escape(label, quote=True)}" loading="lazy">')
+            else:
+                result.append(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>')
+        elif code is not None:
+            result.append("<code>" + escape(code) + "</code>")
+        else:
+            result.append("<strong>" + escape(bold) + "</strong>")
+        pos = match.end()
+    result.append(escape(value[pos:]))
+    return "".join(result)
+
+def markdown(text: str, prefix="note") -> str:
+    """Render trusted Markdown source as escaped, styled HTML."""
+    lines = text.splitlines()
+    result, i, code_count = [], 0, 0
+    def cells(line):
+        return [cell.strip() for cell in line.strip().strip("|").split("|")]
+    def is_separator(line):
+        return "|" in line and all(re.fullmatch(r":?-{3,}:?", c) for c in cells(line))
+    def list_item(line):
+        return re.match(r"^( *)(?:- |\* )(.*)$", line)
+    def render_list(index, depth):
+        out = ["<ul>"]
+        while index < len(lines):
+            item = list_item(lines[index])
+            if not item or len(item[1]) < depth:
+                break
+            if len(item[1]) > depth:
+                raise ValueError("Nested list must follow a parent bullet")
+            out.append("<li>" + inline(item[2]))
+            index += 1
+            if index < len(lines) and (child := list_item(lines[index])) and len(child[1]) > depth:
+                nested, index = render_list(index, len(child[1]))
+                out.append(nested)
+            out.append("</li>")
+        out.append("</ul>")
+        return "".join(out), index
+    while i < len(lines):
+        line = lines[i]
         if line.startswith("# "):
-            continue  # detail page supplies its title
-        if line.startswith("- "):
-            if not in_list:
-                result.append("<ul>")
-                in_list = True
-            result.append("<li>" + inline(line[2:]) + "</li>")
-            continue
-        if in_list:
-            result.append("</ul>")
-            in_list = False
-        if line.startswith("## "):
+            i += 1; continue
+        if line.startswith("```"):
+            language = line[3:].strip() or "text"
+            if not re.fullmatch(r"[A-Za-z0-9_+-]+", language):
+                raise ValueError("Invalid code language")
+            i += 1; code = []
+            while i < len(lines) and lines[i].strip() != "```":
+                code.append(lines[i]); i += 1
+            if i == len(lines):
+                raise ValueError("Unclosed fenced code block")
+            code_count += 1
+            cid = f"{prefix}-code-{code_count}"
+            result.append(f'<div class="code-lang">{escape(language)}</div><div class="code-sample"><button type="button" class="copy-btn" data-copy="{cid}">Copy</button><pre class="syntax language-{escape(language)}"><code id="{cid}">{escape(chr(10).join(code))}</code></pre></div>')
+        elif i + 1 < len(lines) and "|" in line and is_separator(lines[i+1]):
+            headers = cells(line); i += 2
+            rows = ["<div class='tablewrap'><table><thead><tr>" + "".join("<th>" + inline(c) + "</th>" for c in headers) + "</tr></thead><tbody>"]
+            while i < len(lines) and "|" in lines[i]:
+                row = cells(lines[i])
+                if len(row) != len(headers):
+                    raise ValueError("Table row has wrong number of cells")
+                rows.append("<tr>" + "".join("<td>" + inline(c) + "</td>" for c in row) + "</tr>")
+                i += 1
+            rows.append("</tbody></table></div>")
+            result.append("".join(rows)); continue
+        elif (item := list_item(line)):
+            nested, i = render_list(i, len(item[1])); result.append(nested); continue
+        elif line.startswith("## "):
             result.append("<h2>" + inline(line[3:]) + "</h2>")
-        elif line:
-            result.append("<p>" + inline(line) + "</p>")
-    if in_list:
-        result.append("</ul>")
+        elif line.startswith("### "):
+            result.append("<h3>" + inline(line[4:]) + "</h3>")
+        elif line.strip():
+            result.append("<p>" + inline(line.strip()) + "</p>")
+        i += 1
     return "\n".join(result)
+
+def blog_posts():
+    posts = []
+    allowed = {"title","date","topic","emoji","summary","intro","status","read_minutes","order"}
+    for file in sorted((ROOT / "blog/posts").glob("*.md")):
+        slug = file.stem
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            raise ValueError(f"Invalid blog slug: {slug}")
+        raw = file.read_text(encoding="utf-8")
+        if not raw.startswith("---\n") or "\n---\n" not in raw[4:]:
+            raise ValueError(f"Missing front matter: {file.name}")
+        front, body = raw[4:].split("\n---\n",1)
+        meta = dict(line.split(": ", 1) for line in front.splitlines())
+        if set(meta) - allowed or not {"title","date","topic","emoji","summary","status","read_minutes"} <= set(meta):
+            raise ValueError(f"Invalid blog metadata: {file.name}")
+        day = date.fromisoformat(meta["date"])
+        if meta["topic"] not in TOPICS or meta["status"] not in ("Draft","Published") or int(meta["read_minutes"]) < 1:
+            raise ValueError(f"Invalid topic, status or read time: {file.name}")
+        meta.update(slug=slug, day=day, order=int(meta.get("order", 0)), body=body)
+        posts.append(meta)
+    return sorted(posts, key=lambda p: (-p["day"].toordinal(),p["order"],p["slug"]))
+
+def post_card(post):
+    title, summary, emoji = (escape(post[k]) for k in ("title","summary","emoji"))
+    slug, topic, day = post["slug"], post["topic"], post["day"]
+    display_date = f"{day.day} {day.strftime('%b %Y')}"
+    status = escape(post["status"])
+    minutes = int(post["read_minutes"])
+    return (f'<a class="post-card post-{topic}" href="#post-{slug}" data-date="{day.isoformat()}" data-topic="{topic}">'
+            f'<div class="post-info"><div class="post-top"><span class="post-emoji" aria-hidden="true">{emoji}</span><span class="post-tag">{TOPICS[topic]}</span></div>'
+            f'<div class="post-copy"><h3>{title}</h3><p>{summary}</p><div class="post-meta"><span class="byline">Written by CEO</span><span>·</span><time datetime="{day.isoformat()}">{display_date}</time><span>·</span><span>Est. {minutes} min read</span><span>·</span><span>{status}</span></div></div></div></a>')
+
+def post_detail(post):
+    slug, day, topic = post["slug"], post["day"], post["topic"]
+    title, intro, emoji, status = (escape(post.get(k, post["summary"] if k == "intro" else "")) for k in ("title","intro","emoji","status"))
+    display_date = f"{day.day} {day.strftime('%b %Y')}"
+    return (f'<div class="detail" id="post-{slug}"><a class="back" href="#blog">← Back to blog</a><h1>{title}</h1><p>{intro}</p>'
+            f'<p class="post-meta"><span class="article-emoji">{emoji}</span> · <strong>{TOPICS[topic]}</strong> · {display_date} · Est. {int(post["read_minutes"])} min read · {status}<br><span class="byline">Written by CEO</span></p>'
+            f'<div class="panel note-body" id="story-{slug}">{markdown(post["body"],"post-"+slug)}</div></div>')
+
+def learning_note(note, note_id, topic_slug, topic_title, heading):
+    """Build the reusable work-style learning page from plain Markdown sections."""
+    intro, sections, current, fenced = [], [], None, False
+    for line in note.splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        if not fenced and line.startswith("# "):
+            continue
+        if not fenced and line.startswith("## "):
+            current = [line[3:].strip(), []]
+            sections.append(current)
+        elif current is None:
+            intro.append(line)
+        else:
+            current[1].append(line)
+    palette = ("#B2E0D4","#DFF0C4","#F7D3B5","#EFA9A6","#BFDCE8","#E67F8C")
+    links, blocks = [], []
+    for index, (title, lines) in enumerate(sections):
+        anchor = f"{note_id}-section-{index+1}"
+        links.append(f'<a class="note-shortcut" style="--note-color:{palette[index%len(palette)]}" href="#{note_id}/{anchor}">{escape(title)}</a>')
+        blocks.append(f'<section class="learning-section" id="{anchor}"><h2 class="section-anchor">{escape(title)}</h2><div class="note-body">{markdown(chr(10).join(lines),anchor)}</div></section>')
+    return (f'<div class="detail learning-note" id="{note_id}"><a class="back" href="#learning-{topic_slug}">← Learning / {escape(topic_title)}</a>'
+            f'<h1>{escape(heading)} <span class="learning-badge">Learning</span></h1><div class="learning-lede">{markdown(chr(10).join(intro),note_id+"-intro")}</div>'
+            f'<div class="note-shortcuts">{"".join(links)}</div>{"".join(blocks)}</div>')
 
 def build(out: Path):
     if out not in (ROOT / ".site", ROOT / "docs"):
@@ -49,18 +191,56 @@ def build(out: Path):
     topics = []
     for slug, title in SECTIONS:
         content = (ROOT / "learning" / slug / "README.md").read_text(encoding="utf-8")
+        note_cards, note_pages = [], []
+        for path in sorted((ROOT / "learning" / slug / "notes").glob("*.md")):
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", path.stem):
+                raise ValueError(f"Invalid note slug: {path.name}")
+            note = path.read_text(encoding="utf-8")
+            heading = next((line[2:].strip() for line in note.splitlines() if line.startswith("# ")), path.stem)
+            note_id = f"note-{slug}-{path.stem}"
+            note_cards.append(f'<a class="card" href="#{note_id}"><div class="t">{escape(heading)}</div></a>')
+            note_pages.append(learning_note(note,note_id,slug,title,heading))
+        note_index = '<h2>Notes</h2><div class="grid">' + "".join(note_cards) + "</div>" if note_cards else ""
         topics.append(
             f'<div class="detail" id="learning-{slug}">'
             '<a class="back" href="#home">← Back to knowledge base</a>'
-            f'<h1>{escape(title)}</h1><div class="panel">{markdown(content)}</div></div>'
+            f'<h1>{escape(title)}</h1><div class="panel note-body">{markdown(content, "learning-"+slug)}</div>{note_index}</div>'
+            + "".join(note_pages)
         )
     marker = "<!-- LEARNING_PAGES -->"
     if template.count(marker) != 1:
         raise ValueError("Expected one learning page placeholder")
-    (out / "index.html").write_text(template.replace(marker, "\n".join(topics)), encoding="utf-8")
-    for name in ("style.css", "app.js"):
+    template = template.replace(marker, "\n".join(topics))
+    posts = blog_posts()
+    for name, value in {
+        "BLOG_FILTERS": "".join(
+            f'<button type="button" class="topic-filter filter-{key}" data-topic="{key}" aria-pressed="false">{label}</button>'
+            for key, label in TOPICS.items() if any(post["topic"] == key for post in posts)
+        ),
+        "BLOG_HOME_CARDS": "".join(post_card(post) for post in posts[:10]),
+        "BLOG_LIST_CARDS": "".join(post_card(post) for post in posts),
+        "BLOG_DETAIL_PAGES": "".join(post_detail(post) for post in posts),
+    }.items():
+        marker = f"<!-- {name} -->"
+        if template.count(marker) != 1:
+            raise ValueError(f"Expected one {name} placeholder")
+        template = template.replace(marker, value)
+    (out / "index.html").write_text(template, encoding="utf-8")
+    for name in ("style.css", "app.js", "pwa.js", "search.js", "analytics-config.js", "analytics.js", "manifest.webmanifest"):
         shutil.copyfile(ROOT / "site" / name, out / name)
     shutil.copytree(ROOT / "site/assets", out / "assets", dirs_exist_ok=True)
+    # Version all public resources so any content change produces a new service worker.
+    files = ["index.html", "style.css", "app.js", "pwa.js", "search.js", "analytics-config.js", "analytics.js", "manifest.webmanifest"]
+    files += sorted(str(path.relative_to(ROOT / "site")).replace("\\", "/")
+                    for path in (ROOT / "site/assets").rglob("*") if path.is_file())
+    sw_template = (ROOT / "site/sw.template.js").read_text(encoding="utf-8")
+    digest = sha256(sw_template.encode("utf-8"))
+    for name in files:
+        digest.update(name.encode("utf-8"))
+        digest.update((out / name).read_bytes())
+    worker = sw_template.replace("__CACHE_VERSION__", json.dumps(digest.hexdigest()[:20]))
+    worker = worker.replace("__PRECACHE_FILES__", json.dumps(files, indent=2))
+    (out / "sw.js").write_text(worker, encoding="utf-8")
     (out / ".nojekyll").touch()
     print(f"Built SmolBrain in {out.name}/")
 

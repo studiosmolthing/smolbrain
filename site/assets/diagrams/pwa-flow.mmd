@@ -1,0 +1,28 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","actorBkg":"#B2E0D4","actorBorder":"#64748b","actorTextColor":"#243647","signalColor":"#526F87","signalTextColor":"#243647","noteBkgColor":"#F7D3B5","noteTextColor":"#243647","sequenceNumberColor":"#fff"},"sequence":{"actorMargin":15,"messageMargin":16,"diagramMarginX":10,"diagramMarginY":10,"mirrorActors":false,"wrap":true}}}%%
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant H as GitHub Pages
+  participant W as Service worker
+  participant C as Cache storage
+  rect rgb(226,243,235)
+    Note over B,C: First visit online
+    B->>H: Load app and manifest
+    B->>W: Register worker
+    W->>H: Fetch public resources
+    W->>C: Cache versioned files
+  end
+  rect rgb(249,238,226)
+    Note over B,C: Offline launch
+    B->>W: Request app
+    W->>C: Read cached files
+    W-->>B: Render saved version
+  end
+  rect rgb(251,229,229)
+    Note over B,C: Update online
+    W->>H: Download new version
+    W->>C: Prepare new cache
+    B->>W: Accept update
+    W->>C: Activate / delete old cache
+    W-->>B: Reload
+  end

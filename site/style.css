@@ -149,3 +149,66 @@ a.app-card{cursor:pointer;display:block;border-radius:12px;border:1px solid var(
 
 /* Brighter dark theme typography. */
 :root[data-theme=dark]{--text:#f1f3f6;--muted:#b5bfce;--title:#d3dfec;--meta-ink:#d2dbe7}
+
+/* Smol PWA controls: compact, secondary to the content. */
+.pwa-footer{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;margin:24px auto 0;font-size:12px;color:var(--muted);text-align:center}
+.pwa-footer button{font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;min-height:34px;padding:7px 11px;cursor:pointer}
+.pwa-footer button:hover{border-color:var(--muted)}
+.pwa-footer button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pwa-footer button:active{transform:translateY(1px)}
+.pwa-footer p{flex:0 1 550px;width:100%;border:1px solid var(--border);background:var(--card);border-radius:8px;padding:8px 12px}
+.pwa-footer [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.pwa-footer button:active{transform:none}}
+
+/* Markdown content uses the same Smol components as hand-authored pages. */
+.note-body{margin-top:18px}
+.note-body h2{font-size:14px;letter-spacing:0;text-transform:none;color:var(--text);margin:16px 0 8px}
+.note-body h2:first-child{margin-top:0}
+.note-body p,.note-body .tablewrap{margin:8px 0}
+.note-image{max-width:100%;height:auto;display:block;margin:12px auto;border-radius:8px}
+
+.post-devops,.post-reading{--post-color:#DFF0C4;--tag-ink:#3b5c39;--tag-bg:#edf6e3}
+.post-leetcode,.post-patterns{--post-color:#EFA9A6;--tag-ink:#7b4450;--tag-bg:#fae6e7}
+.post-leadership{--post-color:#B9A3DE;--tag-ink:#574078;--tag-bg:#eee6f8}
+:root[data-theme=dark] .post-devops,:root[data-theme=dark] .post-reading{--tag-ink:#dff0c4;--tag-bg:#344734}
+:root[data-theme=dark] .post-leetcode,:root[data-theme=dark] .post-patterns{--tag-ink:#efa9a6;--tag-bg:#4b3037}
+:root[data-theme=dark] .post-leadership{--tag-ink:#d7c6f6;--tag-bg:#423454}
+.filter-devops,.filter-reading{--fc:#DFF0C4}
+.filter-leetcode,.filter-patterns{--fc:#EFA9A6}
+.filter-leadership{--fc:#B9A3DE}
+
+/* Smol Search and privacy controls: local, accessible, theme-aware. */
+.header-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none}
+#search-open{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:6px 11px;font:600 13px/1.5 inherit;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+@media(max-width:470px){header .header-actions{gap:5px;flex-direction:column;align-items:flex-end}#search-open{padding:5px 8px}}
+#site-search{width:min(560px,calc(100% - 28px));max-height:80dvh;overflow:auto;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);box-shadow:0 12px 45px #0003}
+#site-search::backdrop{background:#17253666}
+.search-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.search-head h2{font-size:15px;margin:0;color:var(--text);text-transform:none;letter-spacing:0}
+.search-head button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:20px;min-width:32px;cursor:pointer}
+#search-input{width:100%;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit}
+#search-status{margin:9px 0;font-size:12px;color:var(--muted)}
+.search-result{display:flex;flex-direction:column;gap:3px;border:1px solid var(--border);border-radius:9px;padding:9px 12px;margin:6px 0;color:var(--text);text-decoration:none}
+.search-result:hover,.search-result:focus-visible{border-color:var(--accent);text-decoration:none}
+.search-result span{color:var(--muted);font-size:12px}
+.sr-only{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+.analytics-controls{display:flex;gap:6px 10px;align-items:center;justify-content:center;flex-wrap:wrap;flex-basis:100%}
+#analytics-panel{flex-basis:100%;max-width:550px}
+#analytics-panel p{margin-bottom:8px}
+#analytics-controls[hidden],#analytics-panel[hidden]{display:none!important}
+
+/* Work-style learning page: small section headings, pastel shortcut row. */
+.learning-note .learning-badge{display:inline-block;vertical-align:middle;margin-left:5px;border:1px solid #769b80;border-radius:999px;color:#466b50;font-size:10px;text-transform:uppercase;padding:3px 8px;letter-spacing:.05em}
+:root[data-theme=dark] .learning-note .learning-badge{color:#b7dfb8}
+.learning-note .learning-lede{color:var(--muted);margin:5px 0 18px}
+.note-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.note-shortcut{border:2px solid color-mix(in srgb,var(--note-color) 72%,#617185);border-radius:10px;padding:7px 11px;background:color-mix(in srgb,var(--note-color) 24%,var(--card));color:var(--text)!important;text-decoration:none;font-size:12px;font-weight:700}
+.note-shortcut:hover{background:color-mix(in srgb,var(--note-color) 42%,var(--card));text-decoration:none}
+:root[data-theme=dark] .note-shortcut{background:color-mix(in srgb,var(--note-color) 14%,var(--card));color:var(--note-color)!important}
+.learning-section{margin:27px 0 0;scroll-margin-top:12px}
+.learning-section h2.section-anchor{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.learning-section .note-body{margin:0;min-width:0}
+.learning-section .note-body h3{margin:15px 0 4px;font-size:15px}
+.learning-section .note-image{width:min(100%,580px);height:auto;background:white;border:1px solid var(--border);padding:8px}
+.learning-section .note-body pre.syntax{overflow-x:auto;max-width:100%;white-space:pre}
+.learning-section .tablewrap th{background:color-mix(in srgb,#BFDCE8 30%,var(--card))}
