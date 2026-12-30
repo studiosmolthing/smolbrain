@@ -19,7 +19,7 @@ SECTIONS = [
     ("devops", "DevOps"),
 ]
 
-TOPICS = {"ai": "AI", "reliability": "Reliability", "design": "System design", "devops": "DevOps", "leetcode": "LeetCode", "patterns": "Design patterns", "leadership": "Leadership", "reading": "Reading"}
+TOPICS = {"mobile": "mobile app", "ai": "AI", "reliability": "Reliability", "design": "System design", "devops": "DevOps", "leetcode": "LeetCode", "patterns": "Design patterns", "leadership": "Leadership", "reading": "Reading"}
 
 def safe_url(raw: str, image=False) -> str | None:
     """Only verified public asset paths, safe hash routes and HTTPS links."""
@@ -193,9 +193,12 @@ def card_article(post, title, intro, emoji, status, display_date):
         color = palette[i % len(palette)]
         label = re.sub(r"^\d+\s*·\s*", "", heading)
         shortcuts.append(f'<a class="note-shortcut" style="--note-color:{color}" href="#{page}/{anchor}">{escape(label)}</a>')
+        content = chr(10).join(lines)
+        if slug != "smolprint":
+            content = compare_code_examples(markdown(content, anchor))
         blocks.append(f'<section class="article-section" id="{anchor}" style="--section-color:{color}">'
                       f'<h2 class="section-anchor"><span class="article-number">{i+1:02d}</span>{escape(label)}</h2>'
-                      f'<div class="panel note-body">{compare_code_examples(markdown(chr(10).join(lines), anchor))}</div></section>')
+                      f'<div class="panel note-body">{content}</div></section>')
     return (f'<div class="detail article-home-style" id="{page}">'
             '<a class="back" href="#blog">← Back to blog</a>'
             f'<div class="article-title-row"><span class="icon peach" aria-hidden="true"><span>{emoji}</span></span>'
