@@ -212,3 +212,63 @@ a.app-card{cursor:pointer;display:block;border-radius:12px;border:1px solid var(
 .learning-section .note-image{width:min(100%,580px);height:auto;background:white;border:1px solid var(--border);padding:8px}
 .learning-section .note-body pre.syntax{overflow-x:auto;max-width:100%;white-space:pre}
 .learning-section .tablewrap th{background:color-mix(in srgb,#BFDCE8 30%,var(--card))}
+
+
+/* Smol article cards: same palette, headings, cards and shortcuts as the index. */
+.article-home-style .article-title-row{display:flex;gap:13px;align-items:flex-start}
+.article-home-style .article-title-row>.icon{width:43px;height:43px;font-size:23px;border-radius:11px;flex:none}
+.article-home-style .article-title-row h1{font-size:30px;line-height:1.22;margin:0 0 6px}
+.article-home-style .article-meta{display:flex;align-items:center;gap:9px 12px;flex-wrap:wrap;margin:14px 0 19px;font-size:12px}
+.article-home-style .article-meta .post-tag{margin:0;font-weight:700}
+.article-home-style .article-meta .chip{margin:0}
+.article-home-style .note-shortcuts{margin-bottom:26px}
+.article-home-style .article-section{margin:24px 0 0;scroll-margin-top:18px;min-width:0}
+.article-home-style .article-section .section-anchor{display:flex;align-items:center;gap:9px;margin:0 0 11px;font-size:12px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;font-weight:750}
+.article-home-style .article-number{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:var(--section-color);color:#34465c;letter-spacing:0;font-size:13px}
+.article-home-style .article-section .panel{border:1.5px solid var(--border);border-radius:12px;margin:0;padding:18px}
+.article-home-style .article-section .note-body>*:first-child{margin-top:0}
+.article-home-style .article-section .note-body>*:last-child{margin-bottom:0}
+.article-home-style .article-section .note-body h3{color:var(--title);font-size:16px;margin-top:24px}
+.article-home-style .article-section .tablewrap{border-color:var(--border);border-radius:10px;margin:11px 0 15px}
+.article-home-style .tablewrap table{min-width:590px;table-layout:fixed}
+.article-home-style .tablewrap th{background:color-mix(in srgb,#BFDCE8 45%,var(--card));color:var(--text);font-weight:750}
+.article-home-style .tablewrap td{background:var(--card);overflow-wrap:anywhere}
+.article-home-style .tablewrap td:first-child{background:color-mix(in srgb,#BFDCE8 15%,var(--card));font-weight:650}
+.article-home-style .tablewrap td code{color:var(--title);background:color-mix(in srgb,#BFDCE8 24%,var(--card));font-size:11px;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+.article-home-style .tablewrap td strong{display:block;margin-bottom:3px;color:var(--text)}
+.article-home-style .tablewrap:has(th:nth-child(4)) th:nth-child(2){background:color-mix(in srgb,#B2E0D4 56%,var(--card))}
+.article-home-style .tablewrap:has(th:nth-child(4)) th:nth-child(3){background:color-mix(in srgb,#DFF0C4 56%,var(--card))}
+.article-home-style .tablewrap:has(th:nth-child(4)) th:nth-child(4){background:color-mix(in srgb,#F7D3B5 56%,var(--card))}
+.article-home-style .tablewrap:has(th:nth-child(4)) td:not(:first-child) strong{display:inline-block;border-radius:5px;padding:2px 6px;background:color-mix(in srgb,#B2E0D4 36%,var(--card));font-size:11px}
+.article-home-style .tablewrap:has(th:nth-child(4)) th:first-child{width:25%}
+.article-home-style .article-section:first-child .tablewrap table th:first-child{width:23%}
+.article-home-style .article-section:first-child .tablewrap table th:nth-child(2){width:30%}
+.article-home-style .code-sample pre{white-space:pre;overflow-x:auto}
+@media(max-width:550px){
+ .article-home-style .article-title-row h1{font-size:25px}
+ .article-home-style .article-title-row>.icon{width:35px;height:35px;font-size:18px}
+ .article-home-style .article-section .panel{padding:12px}
+ .article-home-style .article-meta{gap:6px 9px}
+ .article-home-style .article-section .section-anchor{letter-spacing:.05em}
+}
+
+@media(max-width:550px){
+ .article-home-style .tablewrap:has(th:nth-child(3)):not(:has(th:nth-child(4))){overflow:visible;border:0}
+ .article-home-style .tablewrap:has(th:nth-child(3)):not(:has(th:nth-child(4))) table{display:block;min-width:0}
+ .article-home-style .tablewrap:has(th:nth-child(3)):not(:has(th:nth-child(4))) thead{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}
+ .article-home-style .tablewrap:has(th:nth-child(3)):not(:has(th:nth-child(4))) tbody{display:grid;gap:9px}
+ .article-home-style .tablewrap:has(th:nth-child(3)):not(:has(th:nth-child(4))) tr{display:block;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+ .article-home-style .tablewrap:has(th:nth-child(3)):not(:has(th:nth-child(4))) td{display:block;border:0;padding:8px 10px}
+ .article-home-style .tablewrap:has(th:nth-child(3)):not(:has(th:nth-child(4))) td:not(:first-child)::before{content:attr(data-label);display:block;font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.045em;margin-bottom:3px}
+ .article-home-style .tablewrap:has(th:nth-child(3)):not(:has(th:nth-child(4))) td:nth-child(3){border-top:1px solid var(--border)}
+ .article-home-style .tablewrap:has(th:nth-child(4))::before{content:"Swipe to compare →";display:block;padding:7px 10px;color:var(--muted);font-size:11px;font-weight:650;position:sticky;left:0}
+}
+
+/* Side-by-side code comparisons: pastel labels, existing dark code palette. */
+.article-home-style .comparison-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0;align-items:start}
+.article-home-style .comparison-pair>div{min-width:0}
+.article-home-style .comparison-pair>div>p{margin:0 0 8px;font-size:12px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;color:var(--text)}
+.article-home-style .compare-before>p{background:color-mix(in srgb,#F7D3B5 40%,var(--card))}
+.article-home-style .compare-after>p{background:color-mix(in srgb,#B2E0D4 40%,var(--card))}
+.article-home-style .comparison-pair pre.syntax{min-height:90px;max-width:100%;overflow-x:auto}
+@media(max-width:650px){.article-home-style .comparison-pair{grid-template-columns:1fr;gap:8px}}

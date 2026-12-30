@@ -104,7 +104,7 @@ def markdown(text: str, prefix="note") -> str:
                 row = cells(lines[i])
                 if len(row) != len(headers):
                     raise ValueError("Table row has wrong number of cells")
-                rows.append("<tr>" + "".join("<td>" + inline(c) + "</td>" for c in row) + "</tr>")
+                rows.append("<tr>" + "".join(f'<td data-label="{escape(h, quote=True)}">' + inline(c) + "</td>" for h, c in zip(headers, row)) + "</tr>")
                 i += 1
             rows.append("</tbody></table></div>")
             result.append("".join(rows)); continue
@@ -121,7 +121,7 @@ def markdown(text: str, prefix="note") -> str:
 
 def blog_posts():
     posts = []
-    allowed = {"title","date","topic","emoji","summary","intro","status","read_minutes","order"}
+    allowed = {"title","date","topic","emoji","summary","intro","status","read_minutes","order","layout"}
     for file in sorted((ROOT / "blog/posts").glob("*.md")):
         slug = file.stem
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
@@ -154,9 +154,57 @@ def post_detail(post):
     slug, day, topic = post["slug"], post["day"], post["topic"]
     title, intro, emoji, status = (escape(post.get(k, post["summary"] if k == "intro" else "")) for k in ("title","intro","emoji","status"))
     display_date = f"{day.day} {day.strftime('%b %Y')}"
+    if post.get("layout") == "cards":
+        return card_article(post, title, intro, emoji, status, display_date)
     return (f'<div class="detail" id="post-{slug}"><a class="back" href="#blog">← Back to blog</a><h1>{title}</h1><p>{intro}</p>'
             f'<p class="post-meta"><span class="article-emoji">{emoji}</span> · <strong>{TOPICS[topic]}</strong> · {display_date} · Est. {int(post["read_minutes"])} min read · {status}<br><span class="byline">Written by CEO</span></p>'
             f'<div class="panel note-body" id="story-{slug}">{markdown(post["body"],"post-"+slug)}</div></div>')
+
+
+def compare_code_examples(html):
+    """Render adjacent, explicitly labelled Before/After fences in a two-column row."""
+    code = r'<div class="code-lang">[^<]+</div>\s*<div class="code-sample">.*?</pre></div>'
+    before = r'<p><strong>Before:[^<]+</strong></p>\s*' + code
+    after = r'<p><strong>After:[^<]+</strong></p>\s*' + code
+    return re.sub(
+        r'(' + before + r')\s*(' + after + r')',
+        lambda m: '<div class="comparison-pair"><div class="compare-before">' + m[1] +
+                  '</div><div class="compare-after">' + m[2] + '</div></div>',
+        html, flags=re.S)
+
+
+def card_article(post, title, intro, emoji, status, display_date):
+    """Article layout using the existing SmolBrain section and shortcut components."""
+    slug, topic = post["slug"], post["topic"]
+    page = f"post-{slug}"
+    sections = []
+    fenced = False
+    for line in post["body"].splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        if not fenced and line.startswith("## "):
+            sections.append([line[3:].strip(), []])
+        elif sections:
+            sections[-1][1].append(line)
+    palette = ("#B2E0D4", "#DFF0C4", "#F7D3B5", "#BFDCE8", "#EFA9A6")
+    shortcuts, blocks = [], []
+    for i, (heading, lines) in enumerate(sections):
+        anchor = f"{page}-section-{i+1}"
+        color = palette[i % len(palette)]
+        label = re.sub(r"^\d+\s*·\s*", "", heading)
+        shortcuts.append(f'<a class="note-shortcut" style="--note-color:{color}" href="#{page}/{anchor}">{escape(label)}</a>')
+        blocks.append(f'<section class="article-section" id="{anchor}" style="--section-color:{color}">'
+                      f'<h2 class="section-anchor"><span class="article-number">{i+1:02d}</span>{escape(label)}</h2>'
+                      f'<div class="panel note-body">{compare_code_examples(markdown(chr(10).join(lines), anchor))}</div></section>')
+    return (f'<div class="detail article-home-style" id="{page}">'
+            '<a class="back" href="#blog">← Back to blog</a>'
+            f'<div class="article-title-row"><span class="icon peach" aria-hidden="true"><span>{emoji}</span></span>'
+            f'<div><h1>{title}</h1><p>{intro}</p></div></div>'
+            f'<p class="post-meta article-meta"><span class="post-tag post-{topic}">{TOPICS[topic]}</span>'
+            f'<span class="byline">Written by CEO</span><time datetime="{post["day"].isoformat()}">{display_date}</time>'
+            f'<span>Est. {int(post["read_minutes"])} min read</span><span class="chip">{status}</span></p>'
+            f'<nav aria-label="Article sections" class="note-shortcuts">{"".join(shortcuts)}</nav>'
+            f'<div class="article-sections" id="story-{slug}">{"".join(blocks)}</div></div>')
 
 def learning_note(note, note_id, topic_slug, topic_title, heading):
     """Build the reusable work-style learning page from plain Markdown sections."""
