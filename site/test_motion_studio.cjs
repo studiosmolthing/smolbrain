@@ -36,9 +36,14 @@ const waitForAtlasCache=page=>page.waitForFunction(async()=>{
  await page.waitForTimeout(230);
  const data2=await canvas.evaluate(c=>c.toDataURL());
  assert.notEqual(data1,data2);
+ await canvas.evaluate(c=>{
+  const ctx=c.getContext('2d'),original=ctx.fillRect;
+  c.dataset.paintCount='0';
+  ctx.fillRect=function(...args){c.dataset.paintCount=String(Number(c.dataset.paintCount)+1);return original.apply(this,args)};
+ });
  await page.getByRole('button',{name:'Pause',exact:true}).click();
  await page.waitForTimeout(100);
- const p1=await canvas.evaluate(c=>c.toDataURL());await page.waitForTimeout(350);assert.equal(await canvas.evaluate(c=>c.toDataURL()),p1);
+ const p1=await canvas.evaluate(c=>c.toDataURL()),paints=await canvas.getAttribute('data-paint-count');await page.waitForTimeout(350);assert.equal(await canvas.evaluate(c=>c.toDataURL()),p1);assert.equal(await canvas.getAttribute('data-paint-count'),paints);
  await page.locator('.toggle').click();
  assert.equal(await page.locator('#motion-studio').getAttribute('data-theme'),'dark');
  await page.locator('#office').scrollIntoViewIfNeeded();

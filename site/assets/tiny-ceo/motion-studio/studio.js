@@ -6,7 +6,7 @@ export async function mountMotionStudio(host) {
  const base=new URL('./',import.meta.url);
  const [markup,manifest]=await Promise.all([
    fetch(new URL('studio.html',base)).then(r=>{if(!r.ok)throw Error('Studio markup');return r.text()}),
-   fetch(new URL('sprites/manifest.json',base)).then(r=>{if(!r.ok)throw Error('Sprite manifest');return r.json()})
+   fetch(new URL('sprites/v12/manifest.json',base)).then(r=>{if(!r.ok)throw Error('Sprite manifest');return r.json()})
  ]);
  host.textContent='';
  studio.innerHTML=markup;
@@ -16,8 +16,9 @@ export async function mountMotionStudio(host) {
  const paletteNames=['Lulu','Coco','Dudu','Bibi','Crow','Myna','Lovebird','Pigeon'];
  const ordered=paletteNames.map(name=>manifest.birds[name.toLowerCase()]);
  const FRAME_MAP=ordered.map(b=>b.frames);
- const ATLAS_DATA=ordered.map(b=>new URL('sprites/'+b.atlas,base).href);
+ const ATLAS_DATA=ordered.map(b=>new URL('sprites/v12/'+b.atlas,base).href);
  const PACKED_COLS=manifest.columns;
+ if(manifest.version!==12)throw Error('Incompatible sprite export');
 const speciesDescriptions=['Yellow & cream','Dark grey · yellow face','Off-white · no cheeks','Light grey · yellow face','Charcoal black','Black · brown','Peach · green','Blue-grey · green neck'];
 function fromTimeline(t,seq){let unit=t%seq.reduce((a,b)=>a+b[1],0);for(const [n,ms] of seq){if(unit<ms)return n;unit-=ms}return seq[0][0]}
 
@@ -27,6 +28,7 @@ const buttons=studio.getElementById('birds');
 const speed=studio.getElementById('speed'), pause=studio.getElementById('pause'), auto=studio.getElementById('auto');
 let selected=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,autoplay=!paused,last=0,clock=0;
 let birds=[];
+let raf=0, loaded=false, officeVisible=true, routeActive=true;
 let dark=false;
 function syncTheme(){
  dark=document.documentElement.dataset.theme==='dark';
@@ -91,7 +93,7 @@ function stamp(c,index,n,x,y,w=126,mirror=false,clean=false){
 }
 function label(c,text,x,y,color){c.font='600 12px system-ui';const width=c.measureText(text).width+18;rect(c,x-width/2,y-16,width,19,dark?'#293c54':'#f7f8fb');rect(c,x-width/2,y+3,width,2,dark?'#849db6':'#8ba2b7');c.fillStyle=dark?'#e4eef6':color;c.textAlign='center';c.fillText(text,x,y-2);c.textAlign='left'}
 function shadow(c,x,y,w=36){rect(c,x-w/2,y-2,w,4,dark?'#334355':'#a7bac9');rect(c,x-w/2+4,y-4,w-8,2,dark?'#3b4b60':'#b2c2d0')}
-function choose(i){selected=i;studio.getElementById('selectedBirb').textContent='Selected · '+paletteNames[i];[...buttons.children].forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))}
+function choose(i){selected=i;studio.getElementById('selectedBirb').textContent='Selected · '+paletteNames[i];[...buttons.children].forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));scheduleRender()}
 const portraits=[];
 paletteNames.forEach((name,i)=>{const button=document.createElement('button'),pic=document.createElement('canvas'),t=document.createElement('strong'),sub=document.createElement('small');pic.width=96;pic.height=74;pic.setAttribute('aria-hidden','true');t.textContent=name;sub.textContent=speciesDescriptions[i];button.append(pic,t,sub);button.setAttribute('aria-label',name+' — '+speciesDescriptions[i]);button.onclick=()=>choose(i);buttons.appendChild(button);portraits.push(pic)});choose(0);
 const cards=studio.getElementById('cards');
@@ -117,11 +119,11 @@ function updateStrips(){
 function playMotion(key){
  const b=birds[selected];if(!b)return;
  if(key==='right'||key==='left'||key==='front'){setDest(b,{x:key==='right'?Math.min(660,b.x+145):key==='left'?Math.max(42,b.x-145):b.x,y:key==='front'?Math.min(319,b.y+65):b.y});return;}
- b.mode=key;b.tick=0;b.wait=0;b.label=actionMap[key]?.title||'Ready';b.manual=true;
+ b.mode=key;b.tick=0;b.wait=0;b.label=actionMap[key]?.title||'Ready';b.manual=true;scheduleRender();
 }
 function setDest(b,point){
  if(!b||!point)return;
- b.tx=Math.max(42,Math.min(660,point.x));b.ty=Math.max(185,Math.min(319,point.y));b.arrival=point.action??'idle';b.nextLabel=point.label??'Walking';b.mode='walk';b.manual=false;b.distance=0;b.turn=0;b.wait=0;
+ b.tx=Math.max(42,Math.min(660,point.x));b.ty=Math.max(185,Math.min(319,point.y));b.arrival=point.action??'idle';b.nextLabel=point.label??'Walking';b.mode='walk';b.manual=false;b.distance=0;b.turn=0;b.wait=0;scheduleRender();
 }
 function createBirds(){return [{x:166,y:245},{x:340,y:249},{x:566,y:300},{x:453,y:216},{x:103,y:310},{x:285,y:310},{x:530,y:245},{x:411,y:301}].map((p,i)=>({...p,tx:p.x,ty:p.y,id:i,mode:'idle',face:1,distance:0,wait:1+i*.6,label:'Ready',arrival:'idle',nextLabel:'Ready',tick:0,turn:0}))}
 function autoDest(b){const keys=['desk','coffee','sofa','play','door'];const k=keys[(b.id+Math.floor(clock/7))%keys.length];const pt=spots[k];setDest(b,{...pt,x:pt.x+(b.id-1.5)*19,y:pt.y+(b.id%2)*8});}
@@ -197,7 +199,6 @@ function updateCards(t){
   if(m.key==='ticket'&&(n===39||n===84))effect(c,'!',x+35,29,t);if(m.key==='sleep')effect(c,'z',x+37,60,t);
  }
 }
-let raf=0, loaded=false, officeVisible=true, routeActive=true;
 function scheduleRender(){
  if(!loaded||raf||document.hidden||!routeActive)return;
  raf=requestAnimationFrame(loop);
@@ -207,12 +208,12 @@ function loop(ts){
  if(document.hidden||!routeActive){last=0;return;}
  const visibleCards=cardElems.some(c=>!c.article.hidden&&c.article.dataset.offscreen!=='yes');
  if(!officeVisible&&!visibleCards){last=0;return;}
- if(last&&ts-last<33){scheduleRender();return}
+ if(!paused&&last&&ts-last<33){scheduleRender();return}
  const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
  if(!paused){clock+=dt;if(officeVisible)birds.forEach(b=>step(b,dt))}
  if(officeVisible)drawOffice();
  if(visibleCards)updateCards(clock);
- scheduleRender();
+ if(!paused)scheduleRender();else last=0;
 }
 const officeObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{officeVisible=entries[0].isIntersecting;scheduleRender()},{rootMargin:'100px'}):null;
 officeObserver?.observe(studio.getElementById('office-preview'));
@@ -236,8 +237,9 @@ studio.getElementById('sideWiggleAction').onclick=()=>playMotion('wiggleSide');
 studio.getElementById('restAction').onclick=()=>playMotion('rest');
 studio.getElementById('seedAction').onclick=()=>playMotion('seed');
 studio.getElementById('waterAction').onclick=()=>playMotion('water');
-pause.onclick=()=>{paused=!paused;pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Resume':'Pause'};
-auto.onclick=()=>{autoplay=!autoplay;auto.setAttribute('aria-pressed',String(autoplay));if(autoplay)birds.forEach(b=>b.wait=.25+b.id*.4)};
+pause.onclick=()=>{paused=!paused;pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Resume':'Pause';scheduleRender()};
+auto.onclick=()=>{autoplay=!autoplay;auto.setAttribute('aria-pressed',String(autoplay));if(autoplay)birds.forEach(b=>b.wait=.25+b.id*.4);scheduleRender()};
+speed.addEventListener('change',scheduleRender);
 // A direct first visit can start before the service worker controls the page.
  // Once the worker claims this page, fetch the same exact URLs so its optional
  // offline cache is populated even if the first image loads happened earlier.

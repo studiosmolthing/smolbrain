@@ -28,6 +28,6 @@ For GA4, create a property and Web data stream, disable automatic enhanced measu
 ## Tiny CEO motion studio
 - Open [Tiny CEO](https://studiosmolthing.github.io/smolbrain/#tiny-ceo) to preview the eight characters and nineteen motions. Select a bird, filter motion cards, tap the floor or choose an action.
 - The source lives in `site/assets/tiny-ceo/motion-studio/`. The generated `docs/` copy is deployed by GitHub Pages.
-- Sprite WebP atlases and `sprites/manifest.json` come from the canonical Tiny CEO runtime export in SmolServices. Keep filenames, frame maps and timings identical; do not redraw or resize artwork here.
+- Sprite WebP atlases and `sprites/v12/manifest.json` come from the canonical Tiny CEO runtime export in SmolServices. Keep filenames, frame maps and timings identical; do not redraw or resize artwork here. Use a new versioned sprite directory for future exports, update the studio's version path, and retain previously published versions while old PWA clients may still request them.
 - The studio uses the site's theme and stops drawing when offscreen. Its atlases are loaded only on the project route and cached after the first online visit; ordinary knowledge-base offline readiness does not require this optional art download.
 - Run `python3 site/build.py --output docs`, then open the project route on desktop and mobile. Verify all birds, all motion groups, theme and pause controls, search and offline access after an online visit.

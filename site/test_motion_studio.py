@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPRITES = ROOT / "site/assets/tiny-ceo/motion-studio/sprites"
+SPRITES = ROOT / "site/assets/tiny-ceo/motion-studio/sprites/v12"
 NAMES = ["lulu", "coco", "dudu", "bibi", "crow", "myna", "lovebird", "pigeon"]
 MOTIONS = {"right", "left", "front", "idle", "rest", "meh", "scritch", "work", "eat",
            "seed", "water", "melt", "sleep", "wiggle", "wiggleBack", "wiggleSide",
@@ -43,10 +43,10 @@ class MotionStudioTest(unittest.TestCase):
         files = json.loads(re.search(r"const FILES = (\[.*?\]);", worker, re.S)[1])
         optional = json.loads(re.search(r"const OPTIONAL_FILES = (\[.*?\]);", worker, re.S)[1])
         self.assertEqual(set(optional), {
-            f"assets/tiny-ceo/motion-studio/sprites/{name}.webp" for name in NAMES
+            f"assets/tiny-ceo/motion-studio/sprites/v12/{name}.webp" for name in NAMES
         })
         self.assertFalse(set(files) & set(optional))
-        self.assertIn("assets/tiny-ceo/motion-studio/sprites/manifest.json", files)
+        self.assertIn("assets/tiny-ceo/motion-studio/sprites/v12/manifest.json", files)
         self.assertIn("assets/tiny-ceo/motion-studio/studio.js", files)
 
 
