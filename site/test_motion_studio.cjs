@@ -1,5 +1,12 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const waitForAtlasCache=page=>page.waitForFunction(async()=>{
+ const keys=await caches.keys();
+ const key=keys.find(k=>k.startsWith('smolbrain-v1:'));
+ if(!key)return false;
+ const c=await caches.open(key);
+ return (await c.keys()).filter(r=>r.url.includes('/motion-studio/sprites/')&&r.url.endsWith('.webp')).length===8;
+});
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'allow'});
@@ -38,10 +45,7 @@ const assert=require('node:assert/strict');
  if(process.env.MOTION_EVIDENCE)await page.screenshot({path:process.env.MOTION_EVIDENCE+'/dark.png'});
  assert.equal(errors.length,0,errors.join('\n'));
  // Reopened from cached offline resources.
- await page.waitForFunction(async()=>{
-   const keys=await caches.keys();const c=await caches.open(keys.find(k=>k.startsWith('smolbrain-v1:')));
-   return (await c.keys()).filter(r=>r.url.includes('/motion-studio/sprites/')&&r.url.endsWith('.webp')).length===8;
- });
+ await waitForAtlasCache(page);
  await context.setOffline(true);
  await page.reload();
  await page.getByText('Interactive motion demo · no sign-in or backend required.').waitFor({timeout:30000});
@@ -65,6 +69,10 @@ const assert=require('node:assert/strict');
  await mp.getByRole('button',{name:'Office preview',exact:true}).tap();
  await mp.getByRole('button',{name:'Coffee break',exact:true}).tap();
  await mp.locator('#office').tap({position:{x:175,y:100}});
+ await waitForAtlasCache(mp);
+ await mobile.setOffline(true);
+ await mp.reload();
+ await mp.getByText('Interactive motion demo · no sign-in or backend required.').waitFor({timeout:30000});
  assert.equal(errors.length,0,errors.join('\n'));
  await browser.close();
  console.log('PASS: real Chromium desktop/mobile, 8 birds, 19 motions, group filter, office wiggle, pause, global dark mode, touch, no home atlas network, cached offline, search, no JS errors');

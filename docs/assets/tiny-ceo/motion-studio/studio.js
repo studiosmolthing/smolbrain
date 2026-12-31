@@ -101,7 +101,7 @@ motion.forEach(m=>{
  const title=document.createElement('strong');title.textContent=m.title;
  const sub=document.createElement('small');sub.className='description';sub.textContent=m.description;
  const strip=document.createElement('div');strip.className='frame-strip';strip.setAttribute('aria-label','Individual drawn sprite poses');
- const play=document.createElement('button');play.textContent='Play in office';play.onclick=()=>playMotion(m.key);
+ const play=document.createElement('button');play.textContent='Play in office';play.onclick=()=>{playMotion(m.key);studio.getElementById('office-preview').scrollIntoView({block:'start'});};
  article.append(cn,title,sub,strip,play);cards.append(article);cardElems.push({cn,c:cn.getContext('2d'),m,strip,article})
 });
 const groups={'All':null,'Movement':['right','left','front','hop','wiggle','wiggleBack','wiggleSide'],'Emotions':['idle','meh','scritch','stretch'],'Rest & care':['rest','sleep','melt','seed','water'],'Office':['work','ticket','eat']};
@@ -110,7 +110,7 @@ for(const [name,keys] of Object.entries(groups)){const b=document.createElement(
 const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)e.target.dataset.offscreen=e.isIntersecting?'no':'yes';updateStrips();scheduleRender()},{rootMargin:'180px'}):null;
 if(observer)cardElems.forEach(c=>observer.observe(c.article));
 function updateStrips(){
- if(!loaded)return;
+ if(!loaded||!routeActive)return;
  for(const card of cardElems){const {strip,m,article}=card;if(article.hidden||article.dataset.offscreen==='yes'){if(card.stripSpecies!==undefined){strip.replaceChildren();card.stripSpecies=undefined}continue}if(card.stripSpecies===selected)continue;card.stripSpecies=selected;strip.replaceChildren();const frames=[...new Set(timelineFor(m,selected).map(a=>a[0]))];
  for(const n of frames){const c=document.createElement('canvas');c.width=64;c.height=50;c.title='Pose '+(n+1);stamp(c.getContext('2d'),selected,n,32,46,62,false,m.key==='scritch');strip.append(c)}}
 }
@@ -238,8 +238,19 @@ studio.getElementById('seedAction').onclick=()=>playMotion('seed');
 studio.getElementById('waterAction').onclick=()=>playMotion('water');
 pause.onclick=()=>{paused=!paused;pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Resume':'Pause'};
 auto.onclick=()=>{autoplay=!autoplay;auto.setAttribute('aria-pressed',String(autoplay));if(autoplay)birds.forEach(b=>b.wait=.25+b.id*.4)};
-Promise.all(ATLAS_DATA.map(uri=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=uri}))).then(images=>{
- sources.push(...images);sources.slice(0,4).forEach((src,id)=>cleanBow.push(bowOnly(src,id)));
+// A direct first visit can start before the service worker controls the page.
+ // Once the worker claims this page, fetch the same exact URLs so its optional
+ // offline cache is populated even if the first image loads happened earlier.
+ const worker=navigator.serviceWorker;
+ const alreadyControlled=Boolean(worker?.controller);
+ function cacheAtlasesAfterClaim(){
+  if(alreadyControlled||!worker)return;
+  const cacheAtlases=()=>{void Promise.allSettled(ATLAS_DATA.map(uri=>fetch(uri)))};
+  if(worker.controller)cacheAtlases();
+  else worker.addEventListener('controllerchange',cacheAtlases,{once:true});
+ }
+ Promise.all(ATLAS_DATA.map(uri=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=uri}))).then(images=>{
+ cacheAtlasesAfterClaim();sources.push(...images);sources.slice(0,4).forEach((src,id)=>cleanBow.push(bowOnly(src,id)));
  portraits.forEach((pic,i)=>stamp(pic.getContext('2d'),i,8,48,68,84));birds=createBirds();
  if(paused){pause.setAttribute('aria-pressed','true');pause.textContent='Resume';auto.setAttribute('aria-pressed','false')}loaded=true;studio.getElementById('studio-status').textContent='Interactive motion demo · no sign-in or backend required.';scheduleRender()
 }).catch(()=>{studio.getElementById('studio-status').textContent='Birb sprites could not load. Open this page online and reload to retry.'});

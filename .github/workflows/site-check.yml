@@ -7,10 +7,10 @@ permissions:
   contents: read
 jobs:
   verify-site:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Verify canonical sprite export
         run: python3 site/test_motion_studio.py
       - name: Build GitHub Pages and check generated output
