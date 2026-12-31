@@ -1,0 +1,17 @@
+<main>
+
+<header class="hero"><div><div class="section-kicker" style="color:#e1edf8">Tiny CEO · Design lab</div><h1>Birb motion studio</h1><p>Small birbs. Very important motions.</p></div><span class="badge">8 BIRBS · 19 MOTIONS</span></header><p class="hint" role="status" id="studio-status">Loading birb sprites…</p>
+<nav class="page-nav" aria-label="Motion studio sections"><button type="button" data-section="birb-roster">Birbs</button><button type="button" data-section="office-preview">Office preview</button><button type="button" data-section="motion-library">Motion library</button></nav>
+<section class="panel" id="birb-roster"><div class="section-head"><div><div class="section-kicker">01 · Characters</div><h2>Choose a birb</h2><p>Select a bird to preview all of its animations.</p></div><span id="selectedBirb" class="selected-chip">Selected · Lulu</span></div>
+<div class="controls" aria-label="Birb selection" id="birds"></div></section>
+<section class="panel office-panel" id="office-preview">
+<div class="section-head"><div><div class="section-kicker">02 · Interactive demo</div><h2>Office preview</h2><p>Tap the floor to move your birb, or choose a motion below.</p></div></div>
+<div class="office-toolbar"><div class="toolbar"><label for="speed">Speed</label><select id="speed"><option value=".65">Slow</option><option selected value="1">Natural</option><option value="1.45">Quick</option></select><button id="auto" aria-pressed="true">Autoplay</button><button id="pause" aria-pressed="false">Pause</button></div></div>
+<div class="stage-wrap"><canvas id="office" width="700" height="350" aria-label="Animated pixel-art birbs walking to selected destinations"></canvas></div>
+<div class="legend"><span class="key"><i class="dot" style="--c:#6ba889"></i>Online · desk</span><span class="key"><i class="dot" style="--c:#d8ad65"></i>Away · coffee</span><span class="key"><i class="dot" style="--c:#9f8cbd"></i>Sleeping · sofa</span><span class="key"><i class="dot" style="--c:#7e9cd3"></i>Playing · floor</span></div>
+<div class="controls" aria-label="Actions"><button data-destination="desk">Go to desk</button><button data-destination="coffee">Coffee break</button><button data-destination="sofa">Nap</button><button data-destination="play">Play</button><button data-destination="door">Walk to exit</button><button id="scritchAction">Ask for scratch</button><button id="wiggleAction">Wiggle · back</button><button id="sideWiggleAction">Wiggle · side</button><button id="restAction">One-foot sleep</button><button id="seedAction">Eat seed</button><button id="waterAction">Drink water</button></div>
+</section>
+<section class="panel" id="motion-library"><div class="section-head"><div><div class="section-kicker">03 · Sprite library</div><h2>Motion library</h2><p>Every pose is drawn separately. Preview the motion, inspect frames, or try it in the office.</p></div><span class="selected-chip" id="motionCount">19 motions</span></div>
+<div class="motion-filter" id="motionFilters" role="group" aria-label="Filter motions"></div>
+<div class="cards" id="cards"></div></section>
+</main>

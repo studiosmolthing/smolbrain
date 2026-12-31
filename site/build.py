@@ -290,7 +290,9 @@ def build(out: Path):
         digest.update(name.encode("utf-8"))
         digest.update((out / name).read_bytes())
     worker = sw_template.replace("__CACHE_VERSION__", json.dumps(digest.hexdigest()[:20]))
-    worker = worker.replace("__PRECACHE_FILES__", json.dumps(files, indent=2))
+    optional = [name for name in files if name.startswith("assets/tiny-ceo/motion-studio/sprites/") and name.endswith(".webp")]
+    worker = worker.replace("__PRECACHE_FILES__", json.dumps([name for name in files if name not in optional], indent=2))
+    worker = worker.replace("__OPTIONAL_FILES__", json.dumps(optional, indent=2))
     (out / "sw.js").write_text(worker, encoding="utf-8")
     (out / ".nojekyll").touch()
     print(f"Built SmolBrain in {out.name}/")
