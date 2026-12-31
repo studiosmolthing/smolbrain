@@ -1,0 +1,45 @@
+name: Site checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify canonical sprite export
+        run: python3 site/test_motion_studio.py
+      - name: Build GitHub Pages and check generated output
+        run: |
+          python3 site/build.py --output docs
+          test -z "$(git status --porcelain -- docs)"
+      - name: Check browser scripts
+        run: |
+          node --check site/app.js
+          node --input-type=module --check < site/assets/tiny-ceo/motion-studio/studio.js
+          node --check docs/sw.js
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/smolbrain-check" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/smolbrain-check/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test desktop, mobile, theme, offline and search
+        run: |
+          mkdir -p "$RUNNER_TEMP/motion-evidence"
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory docs > "$RUNNER_TEMP/smolbrain-http.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          sleep 1
+          export NODE_PATH="$RUNNER_TEMP/smolbrain-check/node_modules"
+          export MOTION_EVIDENCE="$RUNNER_TEMP/motion-evidence"
+          node site/test_motion_studio.cjs
+      - name: Upload motion studio screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-studio-test-evidence
+          path: ${{ runner.temp }}/motion-evidence
+          if-no-files-found: ignore
