@@ -234,6 +234,23 @@ def learning_note(note, note_id, topic_slug, topic_title, heading):
             f'<h1>{escape(heading)} <span class="learning-badge">Learning</span></h1><div class="learning-lede">{markdown(chr(10).join(intro),note_id+"-intro")}</div>'
             f'<div class="note-shortcuts">{"".join(links)}</div>{"".join(blocks)}</div>')
 
+def smolpet_frames():
+    """Pack the shared sprite timings inline so file previews work without fetch."""
+    path = ROOT / "site/assets/tiny-ceo/motion-studio/sprites/v12/manifest.json"
+    birds = json.loads(path.read_text(encoding="utf-8"))["birds"]
+    actions = {"idle", "sleep", "seed", "scritch", "wiggleBack", "stretch",
+               "water", "front", "ticket", "wiggleSide", "melt"}
+    data = []
+    for name in ("lulu", "coco", "dudu", "bibi", "crow", "myna", "lovebird", "pigeon"):
+        bird = birds[name]
+        motions = {
+            key: [[bird["frames"][str(frame)], ms] for frame, ms in sequence]
+            for key, sequence in bird["motions"].items() if key in actions
+        }
+        data.append({"atlas": bird["atlas"], "motions": motions})
+    return json.dumps(data, separators=(",", ":"))
+
+
 def build(out: Path):
     if out not in (ROOT / ".site", ROOT / "docs"):
         raise ValueError("Output must be .site or docs inside SmolBrain")
@@ -264,6 +281,7 @@ def build(out: Path):
     template = template.replace(marker, "\n".join(topics))
     posts = blog_posts()
     for name, value in {
+        "SMOLPET_FRAMES": smolpet_frames(),
         "BLOG_FILTERS": "".join(
             f'<button type="button" class="topic-filter filter-{key}" data-topic="{key}" aria-pressed="false">{label}</button>'
             for key, label in TOPICS.items() if any(post["topic"] == key for post in posts)

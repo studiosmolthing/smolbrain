@@ -47,26 +47,59 @@
 <h2 id="links" class="section-anchor">05 · Relevant links</h2><div class="panel"><p><a href="#engineering/prd">Product requirement</a> · <a href="#engineering/rfc">RFC</a> · <a href="#engineering/jira">Jira implementation and acceptance tests</a> · <a href="https://spec.openapis.org/oas/latest.html">API contract reference</a></p><p class="todo"><strong>TODO:</strong> move this runbook into the feature repo, generate diagrams/API references from source, link real E2E results, dashboard/monitor URLs and refresh weekly in CI. Human-review changes before publication.</p></div></div>
 <div class="detail" id="smolpet">
 <a class="back" href="#home">← Back to knowledge base</a>
-<div class="pet-intro">
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/lulu-still.webp"><img src="assets/lulu-idle.gif" width="112" height="98" alt="Lulu the pixel bird"></picture>
-<h1>Smolpet</h1>
-<p>Meet Lulu, a tiny pixel bird who wanders around your screen while you work.</p>
-<a class="note-shortcut" style="--note-color:#B2E0D4" href="https://smolpet.dubiluco.workers.dev/">Play in your browser →</a>
-<small>Also available on macOS</small>
-</div>
-<div class="grid apps">
-<div class="panel">
-<img class="diagram" src="assets/smolpet-day.png" alt="Lulu at the birdhouse with food, scritch and drink controls">
-<h2>Make friends with Lulu</h2>
-<p>Offer her a snack, rub her head for scritches or tap her for a surprise.</p>
-</div>
-<div class="panel">
-<img class="diagram" src="assets/smolpet-night.png" alt="Coco in a moonlit meadow with the Plus actions open">
+
+<section class="hero"><div><small>Smolpet · Desktop companion</small><h1>Smolpet</h1>
+<p class="tagline">A little bird for your desktop.</p>
+<p>Lulu hops around while you work. Give her a snack, a scritch or a moment in the spotlight.</p>
+<a class="play" href="https://smolpet.dubiluco.workers.dev/">Play free with Lulu →</a></div>
+<div class="stage"><span aria-hidden="true" class="bird star" data-id="0" data-act="idle"></span>
+<div class="actions">
+<button data-m="seed">Feed</button>
+<button data-m="scritch">Scritch</button>
+<button data-m="wiggleBack">Butt wiggle</button>
+<button data-m="sleep">Nap</button></div></div></section>
+<section class="flock">
 <h2>Meet the flock</h2>
-<p>Try all eight birds in the Plus preview. Switch to night mode and watch Coco stretch under the moon.</p>
-</div>
-</div>
-<p class="note">Behind the scenes · <a href="https://docs.google.com/document/d/1tj6WwLt9SfX-Q_pF1Y0mZf4FqSa8Mje_D9NHc-fceaM/preview">Read the Smolpet RFC (view only)</a></p>
+<p>Tap a bird to see its special move. Lulu is free, and you can try all eight in the Plus preview.</p>
+<div class="list">
+<button data-move="scritch" data-bio="A sunny yellow cockatiel with peach cheeks. Accepts payment in scritches."><span aria-hidden="true" class="bird" data-id="0" data-act="idle"></span>Lulu<em>Scritch</em></button>
+<button data-move="stretch" data-bio="A grey cockatiel with a golden crest. Has strong opinions about nap time."><span aria-hidden="true" class="bird" data-id="1" data-act="idle"></span>Coco<em>Stretch</em></button>
+<button data-move="water" data-bio="A snowy white cockatiel. Suspiciously quiet around the seed bowl."><span aria-hidden="true" class="bird" data-id="2" data-act="idle"></span>Dudu<em>Sip</em></button>
+<button data-move="front" data-bio="A little silver cockatiel. Takes tiny steps and very big stretches."><span aria-hidden="true" class="bird" data-id="3" data-act="idle"></span>Bibi<em>Tiny steps</em></button>
+<button data-move="ticket" data-bio="A charcoal bird with a sharp beak. Here to supervise your typing."><span aria-hidden="true" class="bird" data-id="4" data-act="idle"></span>Crow<em>Surprise</em></button>
+<button data-move="seed" data-bio="A brown myna with a bright yellow beak. First in line for snacks."><span aria-hidden="true" class="bird" data-id="5" data-act="idle"></span>Myna<em>Snack</em></button>
+<button data-move="wiggleSide" data-bio="Peach cheeks, mint feathers and a very convincing wiggle."><span aria-hidden="true" class="bird" data-id="6" data-act="idle"></span>Lovebird<em>Side wiggle</em></button>
+<button data-move="melt" data-bio="A city bird with a shimmering collar. Every desk is a potential perch."><span aria-hidden="true" class="bird" data-id="7" data-act="idle"></span>Pigeon<em>Melt</em></button></div>
+<p class="bio" aria-live="polite"></p></section>
+<section class="features">
+<h2>Make your day</h2>
+<div class="tiles">
+<article class="tile"><span aria-hidden="true" class="bird" data-id="0" data-act="seed"></span><div>
+<h3>Snack break</h3>
+<p>Share a few seeds with Lulu. A gentle head rub earns you a little heart.</p></div></article>
+<article class="tile"><span aria-hidden="true" class="bird" data-id="6" data-act="front"></span><div>
+<h3>Room to roam</h3>
+<p>Pick a pace, drag your bird closer or tap the birdhouse for a nap.</p></div></article>
+<article class="tile"><span aria-hidden="true" class="bird" data-id="1" data-act="wiggleBack"></span><div>
+<h3>One more wiggle</h3>
+<p>Try the butt wiggle in the Plus preview. It’s a very serious dance.</p></div></article></div></section><section>
+<h2>Where will Lulu live?</h2>
+<div class="platforms">
+<article>
+<div class="desk" role="img" aria-label="Illustration of Lulu above a Mac desktop window">
+<div class="window">🔴 🟡 🟢<br><b>Today</b><br>✓ Water the plants<br>✓ Feed Lulu</div><span aria-hidden="true" class="bird" data-id="0" data-act="idle"></span><span>Desktop illustration</span></div><small>macOS 13+ · Apple silicon</small>
+<h3>On your Mac</h3>
+<p>Lulu wanders over your windows. Open the menu bar controls to feed her, change her pace or call her home. For now, play in your browser. macOS may block the test build on other Macs.</p><span class="pet-status">Private test build · No public download</span></article>
+<article>
+<img class="shot day" loading="lazy" src="assets/smolpet-day.png" alt="Lulu and the care menu in the meadow">
+<img class="shot night" loading="lazy" src="assets/smolpet-night.png" alt="Coco in the night theme with Plus actions open"><small>Web app · PWA</small>
+<h3>In your browser</h3>
+<p>Open the meadow and play right away. If your browser shows <b>Install</b>, choose it to give Smolpet its own window. After the first visit, you can play offline too.</p><a href="https://smolpet.dubiluco.workers.dev/">Open the web app ↗</a></article></div></section>
+<section class="story"><small>Behind the scenes</small>
+<h2>How Lulu came to life</h2>
+<p>The idea was to give you a little company while you work. Lulu can wander on her own, so you only need to play when you feel like it.</p>
+<p>The Mac and web apps share the same movement code and pixel art. On Mac, transparent windows let Lulu walk across your desktop. In the browser, she explores a meadow.</p>
+<a class="rfc" href="https://docs.google.com/document/d/1tj6WwLt9SfX-Q_pF1Y0mZf4FqSa8Mje_D9NHc-fceaM/preview">Read the design RFC ↗</a></section>
 </div>
 <div class="detail" id="tiny-ceo"><a class="back" href="#home">← Back to knowledge base</a><h1>Tiny CEO</h1><p>In progress · A tiny office where birbs work 9 to 5, handle difficult customers and take very important coffee breaks.</p><img class="diagram" src="assets/tiny-ceo-office.webp" alt="Latest Tiny CEO office map with six desks, two standing spots, coffee, sofa, foosball, boxing bag and table tennis"><div class="panel"><p><strong>Birb motion studio</strong> · Try all eight characters and 19 motions in a simulated office, without signing in. Use the global theme switch to preview light and dark mode.</p><p class="note">The full Tiny CEO game is separate and uses the real ticket-routing backend. <a href="https://github.com/studiosmolthing/smolservices/tree/main/tiny-ceo">View game source</a>.</p></div><div id="motion-studio"><p role="status">Loading interactive motion studio…</p></div><noscript><p>Enable JavaScript to play the motion studio.</p></noscript></div>
 <div class="detail" id="playground"><a class="back" href="#home">← Back to knowledge base</a><h1>Playground</h1><p>Experiments and interactive demos.</p><div class="panel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/lulu-still.webp"><img src="assets/lulu-idle.gif" alt="Lulu idle animation prototype"></source></picture><h3>Lulu idle animation</h3><p>Pixel sprite animation prototype. Future games and experiments appear here as image-led cards.</p></div></div>
@@ -320,6 +353,8 @@ java -version
 <dialog id="site-search" aria-labelledby="search-title"><div class="search-head"><h2 id="search-title">Search SmolBrain</h2><button type="button" data-search-close aria-label="Close search">×</button></div><label class="sr-only" for="search-input">Search keywords</label><input id="search-input" type="search" placeholder="Search notes, patterns, tools…" autocomplete="off"><p id="search-status" role="status"></p><div id="search-results" aria-label="Search results"></div></dialog>
 </main>
 <script src="app.js" defer></script>
+<script type="application/json" id="smolpet-frames">[{"atlas":"lulu.webp","motions":{"front":[[0,140],[1,140],[2,140],[3,140]],"idle":[[4,2100],[54,150],[4,2600]],"scritch":[[4,1300],[5,330],[24,2200],[37,650],[24,2350],[5,350],[4,1200]],"seed":[[46,700],[47,400],[48,650],[49,450],[47,300],[48,450],[49,450],[46,700]],"water":[[50,700],[51,400],[52,700],[53,550],[50,700]],"melt":[[4,200],[5,200],[6,200],[7,200],[7,200],[7,200],[6,200],[5,200],[4,200]],"sleep":[[21,1000]],"wiggleBack":[[60,155],[61,155],[62,155],[63,155],[60,155],[61,155],[62,155],[63,155],[60,155]],"wiggleSide":[[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,75]],"ticket":[[4,220],[20,220],[19,220],[19,220],[23,220],[4,220]],"stretch":[[4,170],[25,170],[27,170],[29,170],[30,170],[31,170],[32,170],[27,170],[26,170],[4,170]]}},{"atlas":"coco.webp","motions":{"front":[[0,140],[1,140],[2,140],[3,140]],"idle":[[4,2100],[54,150],[4,2600]],"scritch":[[4,1300],[5,330],[24,2200],[37,650],[24,2350],[5,350],[4,1200]],"seed":[[46,700],[47,400],[48,650],[49,450],[47,300],[48,450],[49,450],[46,700]],"water":[[50,700],[51,400],[52,700],[53,550],[50,700]],"melt":[[4,200],[5,200],[6,200],[7,200],[7,200],[7,200],[6,200],[5,200],[4,200]],"sleep":[[21,1000]],"wiggleBack":[[60,155],[61,155],[62,155],[63,155],[60,155],[61,155],[62,155],[63,155],[60,155]],"wiggleSide":[[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,75]],"ticket":[[4,220],[20,220],[19,220],[19,220],[23,220],[4,220]],"stretch":[[4,170],[25,170],[27,170],[29,170],[30,170],[31,170],[32,170],[27,170],[26,170],[4,170]]}},{"atlas":"dudu.webp","motions":{"front":[[0,140],[1,140],[2,140],[3,140]],"idle":[[4,2100],[54,150],[4,2600]],"scritch":[[4,1300],[5,330],[24,2200],[37,650],[24,2350],[5,350],[4,1200]],"seed":[[46,700],[47,400],[48,650],[49,450],[47,300],[48,450],[49,450],[46,700]],"water":[[50,700],[51,400],[52,700],[53,550],[50,700]],"melt":[[4,200],[5,200],[6,200],[7,200],[7,200],[7,200],[6,200],[5,200],[4,200]],"sleep":[[21,1000]],"wiggleBack":[[60,155],[61,155],[62,155],[63,155],[60,155],[61,155],[62,155],[63,155],[60,155]],"wiggleSide":[[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,75]],"ticket":[[4,220],[20,220],[19,220],[19,220],[23,220],[4,220]],"stretch":[[4,170],[25,170],[27,170],[29,170],[30,170],[31,170],[32,170],[27,170],[26,170],[4,170]]}},{"atlas":"bibi.webp","motions":{"front":[[0,140],[1,140],[2,140],[3,140]],"idle":[[4,2100],[54,150],[4,2600]],"scritch":[[4,1300],[5,330],[24,2200],[37,650],[24,2350],[5,350],[4,1200]],"seed":[[46,700],[47,400],[48,650],[49,450],[47,300],[48,450],[49,450],[46,700]],"water":[[50,700],[51,400],[52,700],[53,550],[50,700]],"melt":[[4,200],[5,200],[6,200],[7,200],[7,200],[7,200],[6,200],[5,200],[4,200]],"sleep":[[21,1000]],"wiggleBack":[[60,155],[61,155],[62,155],[63,155],[60,155],[61,155],[62,155],[63,155],[60,155]],"wiggleSide":[[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,155],[9,155],[10,75]],"ticket":[[4,220],[20,220],[19,220],[19,220],[23,220],[4,220]],"stretch":[[4,170],[25,170],[27,170],[29,170],[30,170],[31,170],[32,170],[27,170],[26,170],[4,170]]}},{"atlas":"crow.webp","motions":{"front":[[0,140],[1,140],[2,140],[3,140]],"idle":[[4,2100],[41,150],[4,2600]],"scritch":[[4,1300],[14,350],[43,2200],[44,650],[43,2350],[14,350],[4,1200]],"seed":[[33,700],[34,400],[35,650],[36,450],[34,300],[35,450],[36,450],[33,700]],"water":[[37,700],[38,400],[39,700],[40,550],[37,700]],"melt":[[4,200],[15,200],[16,200],[17,200],[17,200],[17,200],[16,200],[15,200],[4,200]],"sleep":[[18,1000]],"wiggleBack":[[49,155],[50,155],[51,155],[52,155],[49,155],[50,155],[51,155],[52,155],[49,155]],"wiggleSide":[[53,155],[54,155],[55,155],[56,155],[53,155],[54,155],[55,155],[56,155],[53,155]],"ticket":[[4,220],[13,220],[26,220],[26,220],[12,220],[4,220]],"stretch":[[4,170],[28,170],[29,170],[29,170],[30,170],[27,170],[4,170]]}},{"atlas":"myna.webp","motions":{"front":[[0,140],[1,140],[2,140],[3,140]],"idle":[[4,2100],[41,150],[4,2600]],"scritch":[[4,1300],[14,350],[43,2200],[44,650],[43,2350],[14,350],[4,1200]],"seed":[[33,700],[34,400],[35,650],[36,450],[34,300],[35,450],[36,450],[33,700]],"water":[[37,700],[38,400],[39,700],[40,550],[37,700]],"melt":[[4,200],[15,200],[16,200],[17,200],[17,200],[17,200],[16,200],[15,200],[4,200]],"sleep":[[18,1000]],"wiggleBack":[[49,155],[50,155],[51,155],[52,155],[49,155],[50,155],[51,155],[52,155],[49,155]],"wiggleSide":[[53,155],[54,155],[55,155],[56,155],[53,155],[54,155],[55,155],[56,155],[53,155]],"ticket":[[4,220],[13,220],[26,220],[26,220],[12,220],[4,220]],"stretch":[[4,170],[28,170],[29,170],[29,170],[30,170],[27,170],[4,170]]}},{"atlas":"lovebird.webp","motions":{"front":[[0,140],[1,140],[2,140],[3,140]],"idle":[[4,2100],[42,150],[4,2600]],"scritch":[[4,1300],[15,350],[44,2200],[45,650],[44,2350],[15,350],[4,1200]],"seed":[[34,700],[35,400],[36,650],[37,450],[35,300],[36,450],[37,450],[34,700]],"water":[[38,700],[39,400],[40,700],[41,550],[38,700]],"melt":[[4,200],[16,200],[17,200],[18,200],[18,200],[18,200],[17,200],[16,200],[4,200]],"sleep":[[19,1000]],"wiggleBack":[[50,155],[51,155],[52,155],[53,155],[50,155],[51,155],[52,155],[53,155],[50,155]],"wiggleSide":[[54,155],[55,155],[56,155],[57,155],[54,155],[55,155],[56,155],[57,155],[54,155]],"ticket":[[4,220],[14,220],[27,220],[27,220],[13,220],[4,220]],"stretch":[[4,170],[29,170],[30,170],[30,170],[31,170],[28,170],[4,170]]}},{"atlas":"pigeon.webp","motions":{"front":[[0,140],[1,140],[2,140],[3,140]],"idle":[[4,2100],[42,150],[4,2600]],"scritch":[[4,1300],[15,350],[44,2200],[45,650],[44,2350],[15,350],[4,1200]],"seed":[[34,700],[35,400],[36,650],[37,450],[35,300],[36,450],[37,450],[34,700]],"water":[[38,700],[39,400],[40,700],[41,550],[38,700]],"melt":[[4,200],[16,200],[17,200],[18,200],[18,200],[18,200],[17,200],[16,200],[4,200]],"sleep":[[19,1000]],"wiggleBack":[[50,155],[51,155],[52,155],[53,155],[50,155],[51,155],[52,155],[53,155],[50,155]],"wiggleSide":[[54,155],[55,155],[56,155],[57,155],[54,155],[55,155],[56,155],[57,155],[54,155]],"ticket":[[4,220],[14,220],[27,220],[27,220],[13,220],[4,220]],"stretch":[[4,170],[29,170],[30,170],[30,170],[31,170],[28,170],[4,170]]}}]</script>
+<script src="assets/smolpet.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="search.js" defer></script>
 <script src="analytics-config.js" defer></script>
