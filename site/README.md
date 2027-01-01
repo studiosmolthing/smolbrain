@@ -15,7 +15,7 @@ All page routes are hash routes, so they work under a GitHub Pages project path 
 The browser installs `manifest.webmanifest` and uses the generated `sw.js` to cache the public static site. `build.py` hashes the generated content, assets and service worker template for cache versions. Rebuild before deployment; no separate PWA build is needed.
 
 - Open online once until **Offline ready**, then enable offline mode in browser developer tools and reload. Navigate to a learning note and back; images, theme and code blocks should still work.
-- To test an update, change a source file and rebuild. An **Update app** button appears when the next cache is ready; clicking it activates the new version.
+- To test an update, change a source file and rebuild. Open or resume the app online; a visible tab also checks every minute. Once all required files match the new release, it activates automatically and reloads open tabs once. The last working version remains available if installation fails, and local bookmarks and theme are unchanged.
 - Only the static knowledge base is cached. External links, future APIs and authenticated data are not cached. The browser may evict offline storage.
 - The flat Lulu icon is cropped from the existing original sprite atlas and scaled with nearest-neighbor filtering.
 

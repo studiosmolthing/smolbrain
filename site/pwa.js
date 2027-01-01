@@ -2,9 +2,8 @@
   const install = document.querySelector('#install-app');
   const guide = document.querySelector('#install-guide');
   const status = document.querySelector('#offline-status');
-  const update = document.querySelector('#app-update');
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let promptEvent, registration, ready = false, reloadOnChange = false;
+  let promptEvent, registration, ready = false;
   const render = () => {
     install.hidden = standalone();
     status.textContent = ready ? (navigator.onLine ? 'Offline ready' : 'Offline · saved copy') :
@@ -33,36 +32,56 @@
       install.setAttribute('aria-expanded', String(!guide.hidden));
     }
   });
-  window.addEventListener('online', () => { render(); registration?.update().catch(() => {}); });
+  let pendingCheck, lastCheck = 0, checkAgain = false;
+  const checkForUpdate = (force = false) => {
+    if (!registration || !navigator.onLine) return;
+    if (pendingCheck) { checkAgain ||= force; return; }
+    if (!force && Date.now() - lastCheck < 30_000) return;
+    lastCheck = Date.now();
+    pendingCheck = registration.update().catch(() => {}).finally(() => {
+      pendingCheck = null;
+      if (checkAgain) { checkAgain = false; checkForUpdate(true); }
+    });
+  };
+  window.addEventListener('online', () => { render(); checkForUpdate(true); });
   window.addEventListener('offline', render);
-  update.addEventListener('click', () => {
-    if (!registration?.waiting) return;
-    reloadOnChange = true;
-    update.disabled = true;
-    registration.waiting.postMessage({type: 'ACTIVATE_UPDATE'});
-  });
   if (!('serviceWorker' in navigator) || !window.isSecureContext) {
     status.textContent = 'Offline access requires a supported browser and HTTPS';
     return;
   }
   render();
+  let controller = navigator.serviceWorker.controller;
+  let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloadOnChange || ready) { location.reload(); return; }
-    ready = Boolean(navigator.serviceWorker.controller);
+    const next = navigator.serviceWorker.controller;
+    // First install doesn't need a reload. A changed controller reloads each open tab once.
+    if (controller && next && controller !== next && !reloading) {
+      reloading = true;
+      location.reload();
+      return;
+    }
+    controller = next;
+    ready = Boolean(next);
     render();
   });
   navigator.serviceWorker.register('./sw.js', {scope: './', updateViaCache: 'none'}).then(async reg => {
     registration = reg;
-    const showUpdate = () => { if (reg.waiting && navigator.serviceWorker.controller) update.hidden = false; };
-    showUpdate();
-    reg.addEventListener('updatefound', () => {
+    const watchInstall = () => {
       const installing = reg.installing;
       installing?.addEventListener('statechange', () => {
-        showUpdate();
         if (installing.state === 'redundant' && !navigator.serviceWorker.controller)
           status.textContent = 'Offline setup failed; try again online';
       });
-    });
+    };
+    reg.addEventListener('updatefound', watchInstall);
+    watchInstall();
+    // Resume checks also cover installed PWAs and tabs left open during a deployment.
+    const checkVisible = () => { if (!document.hidden) checkForUpdate(); };
+    window.addEventListener('focus', checkVisible);
+    window.addEventListener('pageshow', checkVisible);
+    document.addEventListener('visibilitychange', checkVisible);
+    setInterval(checkVisible, 60_000);
+    checkForUpdate(true);
     await navigator.serviceWorker.ready;
     ready = Boolean(navigator.serviceWorker.controller);
     render();

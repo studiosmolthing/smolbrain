@@ -2,18 +2,44 @@
 const VERSION = __CACHE_VERSION__;
 const FILES = __PRECACHE_FILES__;
 const OPTIONAL_FILES = __OPTIONAL_FILES__;
+const INTEGRITY = __FILE_INTEGRITY__;
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'smolbrain-v1:' + SCOPE.pathname + ':';
 const CACHE = PREFIX + VERSION;
 const INDEX = new URL('index.html', SCOPE).href;
 const PRECACHE = new Set(FILES.map(file => new URL(file, SCOPE).href));
 const OPTIONAL = new Set(OPTIONAL_FILES.map(file => new URL(file, SCOPE).href));
+const checkedRequest = file => new Request(new URL(file, SCOPE), {
+  cache: 'reload', integrity: INTEGRITY[file]
+});
+
+async function keepDownloadedAtlases(cache) {
+  const previous = (await caches.keys()).filter(key => key.startsWith(PREFIX) && key !== CACHE);
+  for (const file of OPTIONAL_FILES) {
+    const url = new URL(file, SCOPE).href;
+    // Keep unchanged, previously downloaded art available offline across updates.
+    for (const key of previous) {
+      try {
+        const response = await (await caches.open(key)).match(url);
+        if (!response) continue;
+        const bytes = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+        if ('sha256-' + btoa(String.fromCharCode(...new Uint8Array(bytes))) !== INTEGRITY[file]) continue;
+        await cache.put(url, response);
+        break;
+      } catch { /* Optional art can be fetched again on demand. */ }
+    }
+  }
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
+    // Verify every required file against this release, even during a partially propagated deploy.
     // addAll is atomic; a failed download must not replace a working offline copy.
-    await cache.addAll(FILES.map(file => new Request(new URL(file, SCOPE), {cache: 'reload'})));
+    await cache.addAll(FILES.map(checkedRequest));
+    await keepDownloadedAtlases(cache);
+    // Also updates clients whose cached page still expects a manual update button.
+    await self.skipWaiting();
   })());
 });
 
@@ -27,7 +53,7 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
-  if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
+  if (event.data?.type === 'ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('fetch', event => {
@@ -45,7 +71,8 @@ self.addEventListener('fetch', event => {
     const saved = await cache.match(target);
     if (saved) return saved;
     // If browser storage was evicted, online requests can still work.
-    const response = await fetch(req);
+    const file = new URL(target).pathname.slice(SCOPE.pathname.length);
+    const response = await fetch(checkedRequest(file));
     // Cache the exact public atlas URLs only after a successful first visit.
     if (OPTIONAL.has(target) && response.ok && response.type !== 'opaque') {
       try { await cache.put(target, response.clone()); } catch { /* Storage may be unavailable. */ }
