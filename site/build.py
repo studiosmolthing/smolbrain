@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the static SmolBrain site from its template and topic Markdown."""
 from argparse import ArgumentParser
+from base64 import b64encode
 from datetime import date
 from urllib.parse import urlsplit
 from html import escape
@@ -334,13 +335,17 @@ def build(out: Path):
                     for path in (ROOT / "site/assets").rglob("*") if path.is_file())
     sw_template = (ROOT / "site/sw.template.js").read_text(encoding="utf-8")
     digest = sha256(sw_template.encode("utf-8"))
+    integrity = {}
     for name in files:
+        content = (out / name).read_bytes()
         digest.update(name.encode("utf-8"))
-        digest.update((out / name).read_bytes())
+        digest.update(content)
+        integrity[name] = "sha256-" + b64encode(sha256(content).digest()).decode("ascii")
     worker = sw_template.replace("__CACHE_VERSION__", json.dumps(digest.hexdigest()[:20]))
     optional = [name for name in files if name.startswith("assets/tiny-ceo/motion-studio/sprites/") and name.endswith(".webp")]
     worker = worker.replace("__PRECACHE_FILES__", json.dumps([name for name in files if name not in optional], indent=2))
     worker = worker.replace("__OPTIONAL_FILES__", json.dumps(optional, indent=2))
+    worker = worker.replace("__FILE_INTEGRITY__", json.dumps(integrity, indent=2))
     (out / "sw.js").write_text(worker, encoding="utf-8")
     (out / ".nojekyll").touch()
     print(f"Built SmolBrain in {out.name}/")

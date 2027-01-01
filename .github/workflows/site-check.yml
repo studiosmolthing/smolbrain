@@ -20,6 +20,7 @@ jobs:
       - name: Check browser scripts
         run: |
           node --check site/app.js
+          node --check site/pwa.js
           node --input-type=module --check < site/assets/tiny-ceo/motion-studio/studio.js
           node --check docs/sw.js
       - name: Install pinned browser test dependency
@@ -36,6 +37,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/smolbrain-check/node_modules"
           export MOTION_EVIDENCE="$RUNNER_TEMP/motion-evidence"
           node site/test_motion_studio.cjs
+          node site/test_pwa_update.cjs
       - name: Upload motion studio screenshots
         if: always()
         uses: actions/upload-artifact@v4
