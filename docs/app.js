@@ -1,11 +1,47 @@
 
 const root=document.documentElement,button=document.querySelector('.toggle');
 try{root.dataset.theme=localStorage.getItem('smolbrain-theme')||'light';}catch{root.dataset.theme='light';}
-function label(){button.textContent=root.dataset.theme==='dark'?'☀ Light':'☾ Dark';button.setAttribute('aria-pressed',root.dataset.theme==='dark');}
+function label(){const dark=root.dataset.theme==='dark';button.textContent=dark?'☀':'☾';button.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');button.setAttribute('aria-pressed',String(dark));}
 label();button.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('smolbrain-theme',root.dataset.theme)}catch{}label()};
 const quotes=["Stay curious. Ship smol things.","Learn a little. Build a little. Share a lot.","Learn it, break it, make it better.","A smol brain with big ideas.","Good ideas deserve to leave the nest."];
 let prev=-1;try{prev=Number(sessionStorage.getItem('smolbrain-quote-index')??-1)}catch{}const choices=quotes.map((_,i)=>i).filter(i=>i!==prev);const q=choices[Math.floor(Math.random()*choices.length)];document.querySelector('#quote').textContent=quotes[q];try{sessionStorage.setItem('smolbrain-quote-index',String(q))}catch{}
-function route(){let [page,anchor]=location.hash.slice(1).split('/');if(page==='skill'){page='skill-'+anchor;anchor=null;}document.querySelectorAll('.detail').forEach(x=>x.classList.remove('active'));const home=document.querySelector('#home');const head=document.querySelector('header');const detail=document.getElementById(page);if(detail?.classList.contains('detail')){home.hidden=true;head.querySelector('div').hidden=true;head.style.justifyContent='flex-end';detail.classList.add('active');if(anchor&&page!=='topic'){requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView())}else window.scrollTo(0,0);}else{home.hidden=false;head.querySelector('div').hidden=false;head.style.justifyContent='space-between';window.scrollTo(0,0);}}
+// Reuse the existing app and learning cards rather than maintaining duplicate markup.
+for(const card of document.querySelectorAll('#apps .app-card:not([data-planned])')){
+ document.getElementById('play-cards').append(card.cloneNode(true));
+}
+for(const section of document.querySelectorAll('.desktop-learning > section')){
+ const copy=section.cloneNode(true);copy.removeAttribute('id');copy.classList.add('learning-group');
+ copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+ document.getElementById('learn-content').append(copy);
+}
+function tabFor(page){
+ if(!page||page==='home')return 'home';
+ if(['play','smolpet','tiny-ceo','playground'].includes(page))return 'play';
+ if(page==='blog'||page.startsWith('post-'))return 'blog';
+ if(page==='ai'||page.startsWith('ai-')||page.startsWith('skill-')||['slack-bot','cloud-agent'].includes(page))return 'ai';
+ return 'learn';
+}
+function route(){
+ let [page,anchor]=location.hash.slice(1).split('/');
+ if(page==='skill'){page='skill-'+anchor;anchor=null;}
+ if(page==='skills-hub')page='ai';
+ if(page==='ai'&&anchor){if(['harnesses','terminals','bots'].includes(anchor))page='ai-'+anchor;anchor=null;}
+ document.querySelectorAll('.detail').forEach(el=>el.classList.remove('active'));
+ const home=document.querySelector('#home'),head=document.querySelector('header'),detail=document.getElementById(page);
+ const back=document.getElementById('header-back');
+ const active=Boolean(detail?.classList.contains('detail'));
+ home.hidden=active;head.firstElementChild.hidden=active;back.hidden=!active;
+ document.querySelectorAll('.mobile-nav a').forEach(link=>{
+  if(link.dataset.tab===tabFor(active?page:'home'))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ });
+ if(active){
+  const local=detail.querySelector(':scope > .back');
+  back.href=local?.getAttribute('href')||'#home';back.textContent=local?.textContent||'← Back to knowledge base';
+  detail.classList.add('active');
+ }
+ if(active&&anchor&&page!=='topic')requestAnimationFrame(()=>document.getElementById(anchor)?.scrollIntoView());
+ else window.scrollTo(0,0);
+}
 window.addEventListener('hashchange',route);route();
 // Load the studio only when the project page is opened. No atlas downloads on home.
 let motionStudioStarted=false;
@@ -31,10 +67,6 @@ document.querySelectorAll('.copy-btn').forEach(btn=>btn.addEventListener('click'
  btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1200);
 }));
 
-const track=document.getElementById('blog-track');
-document.querySelectorAll('.blog-scroll').forEach(button=>button.addEventListener('click',()=>{
- const card=track.querySelector('.post-card');track.scrollBy({left:Number(button.dataset.dir)*(card.getBoundingClientRect().width+14),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-}));
 const list=document.getElementById('blog-list'),sort=document.getElementById('blog-sort');
 if(list&&sort){const items=[...list.children];sort.onchange=()=>{items.slice().sort((a,b)=>{const d=a.dataset.date.localeCompare(b.dataset.date),tie=items.indexOf(a)-items.indexOf(b);return sort.value==='old'?(d||-tie):(-d||tie)}).forEach(c=>list.append(c));};}
 
@@ -47,5 +79,33 @@ document.querySelectorAll('pre.syntax code').forEach(code=>{
 document.querySelectorAll('.topic-filter').forEach(button=>button.addEventListener('click',()=>{
  const topic=button.dataset.topic;
  document.querySelectorAll('.topic-filter').forEach(b=>{b.classList.toggle('is-active',b===button);b.setAttribute('aria-pressed',String(b===button));});
- document.querySelectorAll('#blog-list .post-card').forEach(card=>{card.hidden=topic!=='all'&&card.dataset.topic!==topic;});
+ const cards=[...document.querySelectorAll('#blog-list .post-card')];cards.forEach(card=>{card.hidden=topic!=='all'&&card.dataset.topic!==topic;});
+ const shown=cards.filter(card=>!card.hidden).length;document.getElementById('article-count').textContent=(topic==='all'?cards.length:shown+' of '+cards.length)+' articles';
 }));
+
+// Reading bookmarks are stored only on this device. No tracking or account required.
+function getBookmarks(){
+ try{const value=JSON.parse(localStorage.getItem('smolbrain-bookmarks')||'[]');return Array.isArray(value)?value.filter(v=>typeof v==='string'):[];}catch{return [];}
+}
+const savedList=document.createElement('div');savedList.className='panel saved-posts';savedList.hidden=true;
+document.getElementById('article-count').after(savedList);
+function refreshBookmarks(){
+ const saved=getBookmarks();
+ document.querySelectorAll('.bookmark').forEach(btn=>{
+  const active=saved.includes(btn.closest('.detail').id);btn.textContent=active?'♥ Saved':'♡ Save';
+  btn.setAttribute('aria-label',active?'Remove bookmark':'Bookmark article');btn.setAttribute('aria-pressed',String(active));
+ });
+ savedList.replaceChildren();
+ const pages=saved.map(id=>document.getElementById(id)).filter(page=>page?.classList.contains('detail')&&page.id.startsWith('post-'));
+ savedList.hidden=!pages.length;
+ if(pages.length){
+  const title=document.createElement('strong');title.textContent='Saved posts';savedList.append(title);
+  for(const page of pages){const row=document.createElement('p'),link=document.createElement('a');link.href='#'+page.id;link.textContent=page.querySelector('h1').textContent;row.append(link);savedList.append(row);}
+ }
+}
+document.querySelectorAll('.bookmark').forEach(btn=>btn.addEventListener('click',()=>{
+ const id=btn.closest('.detail').id,saved=getBookmarks();
+ try{localStorage.setItem('smolbrain-bookmarks',JSON.stringify(saved.includes(id)?saved.filter(x=>x!==id):[...saved,id]));}catch{return;}
+ refreshBookmarks();
+}));
+refreshBookmarks();

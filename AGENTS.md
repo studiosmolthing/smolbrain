@@ -23,6 +23,9 @@
 | Published static output | `docs/` (generated; never hand-edit) |
 
 ## Content workflow
+- “Add post about …”: create one Markdown file in `blog/posts/` using existing front matter and the closest article layout. The builder updates the latest six, Blog index, count, search and offline cache.
+- “Add learning about …”: find the best existing topic, update an existing note or create `learning/<topic>/notes/<slug>.md`. Build and verify the generated route; do not manually edit `docs/`.
+- Keep private drafts out of this public repository. The public builder currently renders both Draft and Published metadata.
 - Blog: one takeaway, context, before/after, approach, simple example/diagram, impact or learning, trade-offs and sources. Preserve the author's voice.
 - Learning: explain the pattern, when to use it, a real application to a synthetic service, example, complexity/trade-offs and official references.
 - Read existing notes first; extend them rather than duplicating. Link related sections. Generated note pages cover Reading, LeetCode, System design, Design patterns and DevOps; AI/leadership have custom website pages.

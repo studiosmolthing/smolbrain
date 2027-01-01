@@ -140,6 +140,24 @@ def blog_posts():
         posts.append(meta)
     return sorted(posts, key=lambda p: (-p["day"].toordinal(),p["order"],p["slug"]))
 
+AI_SKILLS = (
+    ("morning", "☀", "Morning digest", "PRs + alerts → daily digest"),
+    ("buddy", "⇄", "Independent review", "Second agent → fresh feedback"),
+    ("improve", "↻", "Learn from mistakes", "Reflect → refine the workflow"),
+    ("review", "✓", "Code review", "PR diff → actionable fixes"),
+    ("rfc", "▤", "Engineering RFCs", "Requirement → proposed design"),
+)
+
+
+def skill_cards(skills):
+    return '<div class="skill-grid">' + "".join(
+        f'<a class="skill-button" href="#skill/{slug}"><span class="skill-symbol" aria-hidden="true">{escape(icon)}</span>'
+        f'<span><strong>/{slug}</strong><small>{escape(purpose)}</small><span class="skill-example">{escape(example)}</span></span>'
+        '<span class="skill-next" aria-hidden="true">›</span></a>'
+        for slug, icon, purpose, example in skills
+    ) + '</div>'
+
+
 def post_card(post):
     title, summary, emoji = (escape(post[k]) for k in ("title","summary","emoji"))
     slug, topic, day = post["slug"], post["topic"], post["day"]
@@ -147,18 +165,30 @@ def post_card(post):
     status = escape(post["status"])
     minutes = int(post["read_minutes"])
     return (f'<a class="post-card post-{topic}" href="#post-{slug}" data-date="{day.isoformat()}" data-topic="{topic}">'
-            f'<div class="post-info"><div class="post-top"><span class="post-emoji" aria-hidden="true">{emoji}</span><span class="post-tag">{TOPICS[topic]}</span></div>'
-            f'<div class="post-copy"><h3>{title}</h3><p>{summary}</p><div class="post-meta"><span class="byline">Written by CEO</span><span>·</span><time datetime="{day.isoformat()}">{display_date}</time><span>·</span><span>Est. {minutes} min read</span><span>·</span><span>{status}</span></div></div></div></a>')
+            f'<div class="post-info"><div class="post-copy"><div class="post-title-line"><span class="post-emoji" aria-hidden="true">{emoji}</span><h3>{title}</h3></div>'
+            f'<div class="post-tag-row"><span class="post-tag">{TOPICS[topic]}</span></div><p>{summary}</p><div class="post-meta"><span class="byline">Written by CEO</span><span>·</span><time datetime="{day.isoformat()}">{display_date}</time><span>·</span><span>Est. {minutes} min read</span><span>·</span><span>{status}</span></div></div></div></a>')
+
+def article_header(post, title, intro, emoji, status, display_date):
+    topic = post["topic"]
+    return (f'<div class="article-heading"><div class="article-heading-row">'
+            f'<span class="icon peach article-title-icon" aria-hidden="true"><span>{emoji}</span></span><h1>{title}</h1>'
+            '<button type="button" class="bookmark" aria-label="Bookmark article" aria-pressed="false">♡ Save</button></div>'
+            f'<div class="article-heading-meta"><span class="post-tag post-{topic}">{TOPICS[topic]}</span>'
+            f'<p class="post-meta article-meta"><span class="byline">Written by CEO</span>'
+            f'<time datetime="{post["day"].isoformat()}">{display_date}</time>'
+            f'<span>Est. {int(post["read_minutes"])} min read</span><span class="chip">{status}</span></p></div>'
+            f'<p class="article-intro">{intro}</p></div>')
+
 
 def post_detail(post):
-    slug, day, topic = post["slug"], post["day"], post["topic"]
+    slug, day = post["slug"], post["day"]
     title, intro, emoji, status = (escape(post.get(k, post["summary"] if k == "intro" else "")) for k in ("title","intro","emoji","status"))
     display_date = f"{day.day} {day.strftime('%b %Y')}"
     if post.get("layout") == "cards":
         return card_article(post, title, intro, emoji, status, display_date)
-    return (f'<div class="detail" id="post-{slug}"><a class="back" href="#blog">← Back to blog</a><h1>{title}</h1><p>{intro}</p>'
-            f'<p class="post-meta"><span class="article-emoji">{emoji}</span> · <strong>{TOPICS[topic]}</strong> · {display_date} · Est. {int(post["read_minutes"])} min read · {status}<br><span class="byline">Written by CEO</span></p>'
-            f'<div class="panel note-body" id="story-{slug}">{markdown(post["body"],"post-"+slug)}</div></div>')
+    return (f'<div class="detail" id="post-{slug}"><a class="back" href="#blog">← Back to blog</a>'
+            + article_header(post, title, intro, emoji, status, display_date)
+            + f'<div class="panel note-body" id="story-{slug}">{markdown(post["body"],"post-"+slug)}</div></div>')
 
 
 def compare_code_examples(html):
@@ -201,13 +231,10 @@ def card_article(post, title, intro, emoji, status, display_date):
                       f'<div class="panel note-body">{content}</div></section>')
     return (f'<div class="detail article-home-style" id="{page}">'
             '<a class="back" href="#blog">← Back to blog</a>'
-            f'<div class="article-title-row"><span class="icon peach" aria-hidden="true"><span>{emoji}</span></span>'
-            f'<div><h1>{title}</h1><p>{intro}</p></div></div>'
-            f'<p class="post-meta article-meta"><span class="post-tag post-{topic}">{TOPICS[topic]}</span>'
-            f'<span class="byline">Written by CEO</span><time datetime="{post["day"].isoformat()}">{display_date}</time>'
-            f'<span>Est. {int(post["read_minutes"])} min read</span><span class="chip">{status}</span></p>'
-            f'<nav aria-label="Article sections" class="note-shortcuts">{"".join(shortcuts)}</nav>'
-            f'<div class="article-sections" id="story-{slug}">{"".join(blocks)}</div></div>')
+            + article_header(post, title, intro, emoji, status, display_date)
+            + f'<nav aria-label="Article sections" class="note-shortcuts">{"".join(shortcuts)}</nav>'
+            + f'<div class="article-sections" id="story-{slug}">{"".join(blocks)}</div></div>')
+
 
 def learning_note(note, note_id, topic_slug, topic_title, heading):
     """Build the reusable work-style learning page from plain Markdown sections."""
@@ -286,7 +313,10 @@ def build(out: Path):
             f'<button type="button" class="topic-filter filter-{key}" data-topic="{key}" aria-pressed="false">{label}</button>'
             for key, label in TOPICS.items() if any(post["topic"] == key for post in posts)
         ),
-        "BLOG_HOME_CARDS": "".join(post_card(post) for post in posts[:10]),
+        "BLOG_HOME_CARDS": "".join(post_card(post) for post in posts[:6]),
+        "BLOG_COUNT": str(len(posts)),
+        "AI_HOME_SKILLS": skill_cards(AI_SKILLS[:4]),
+        "AI_ALL_SKILLS": skill_cards(AI_SKILLS),
         "BLOG_LIST_CARDS": "".join(post_card(post) for post in posts),
         "BLOG_DETAIL_PAGES": "".join(post_detail(post) for post in posts),
     }.items():

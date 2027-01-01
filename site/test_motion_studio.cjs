@@ -14,6 +14,16 @@ const waitForAtlasCache=page=>page.waitForFunction(async()=>{
  await page.goto('http://127.0.0.1:8766/');
  await page.waitForFunction(()=>navigator.serviceWorker.controller);
  assert.equal(requests.filter(n=>n.includes('/motion-studio/sprites/')&&n.endsWith('.webp')).length,0);
+ // The desktop home is a balanced Bento grid, with canonical app links.
+ const totalPosts=await page.locator('#blog-list .post-card').count();
+ assert.equal(await page.locator('#home .blog-track .post-card:visible').count(),Math.min(totalPosts,6));
+ const rows=await page.locator('#home .blog-track .post-card').evaluateAll(cards=>cards.map(c=>Math.round(c.getBoundingClientRect().top)));
+ const expectedRows=Math.min(totalPosts,6);
+ if(expectedRows===6){assert.equal(new Set(rows).size,2,JSON.stringify(rows));assert.equal(rows.filter(y=>y===rows[0]).length,3);}
+ assert.equal(await page.locator('#home #ai-skills .skill-button').count(),4);
+ assert.equal(await page.locator('.mobile-nav').isVisible(),false);
+ assert.equal(await page.locator('#home .app-card[href="#smolpet"]').count(),1);
+
  await page.locator('#home a[href="#tiny-ceo"]').click();
  await page.getByText('Interactive motion demo · no sign-in or backend required.').waitFor({timeout:30000});
  await page.locator('#birds button').first().scrollIntoViewIfNeeded();
@@ -49,6 +59,32 @@ const waitForAtlasCache=page=>page.waitForFunction(async()=>{
  await page.locator('#office').scrollIntoViewIfNeeded();
  if(process.env.MOTION_EVIDENCE)await page.screenshot({path:process.env.MOTION_EVIDENCE+'/dark.png'});
  assert.equal(errors.length,0,errors.join('\n'));
+ // Smolpet remains the real animated landing page, using the canonical local atlas.
+ await page.goto('http://127.0.0.1:8766/#home');
+ await page.locator('#home .app-card[href="#smolpet"]').click();
+ await page.locator('#smolpet.active').waitFor();
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#smolpet .star')).backgroundImage.includes('lulu.webp'));
+ assert.equal(await page.locator('#smolpet .list [data-move]').count(),8);
+ await page.locator('#smolpet [data-m="seed"]').click();
+ assert.equal(await page.locator('#smolpet .play').getAttribute('href'),'https://smolpet.dubiluco.workers.dev/');
+ await page.goto('http://127.0.0.1:8766/#blog');
+ await page.locator('#blog.active').waitFor();
+ assert.equal(await page.locator('#article-count').textContent(),totalPosts+' articles');
+ const blogRows=await page.locator('#blog-list .post-card:visible').evaluateAll(cards=>cards.map(c=>Math.round(c.getBoundingClientRect().top)));
+ assert.equal(new Set(blogRows).size,totalPosts,'Blog must be one article per row');
+ assert.ok(await page.locator('#blog-list').evaluate(el=>Math.abs(el.clientWidth-el.parentElement.clientWidth)<3));
+ await page.locator('#blog-list a[href="#post-java-versions"]').click();
+ await page.locator('#post-java-versions.active').waitFor();
+ await page.locator('#post-java-versions .bookmark').click();
+ await page.locator('#header-back').click();
+ await page.locator('#blog.active').waitFor();
+ assert.ok(await page.locator('.saved-posts a[href="#post-java-versions"]').isVisible());
+ await page.goto('http://127.0.0.1:8766/#ai/harnesses');
+ await page.locator('#ai-harnesses.active').waitFor();
+ await page.locator('#header-back').click();
+ await page.locator('#ai.active').waitFor();
+ await page.goto('http://127.0.0.1:8766/#tiny-ceo');
+ await page.locator('#tiny-ceo.active').waitFor();
  // Reopened from cached offline resources.
  await waitForAtlasCache(page);
  await context.setOffline(true);
@@ -74,6 +110,23 @@ const waitForAtlasCache=page=>page.waitForFunction(async()=>{
  await mp.getByRole('button',{name:'Office preview',exact:true}).tap();
  await mp.getByRole('button',{name:'Coffee break',exact:true}).tap();
  await mp.locator('#office').tap({position:{x:175,y:100}});
+ // Mobile bottom navigation stays stationary while the document scrolls.
+ await mp.goto('http://127.0.0.1:8766/#home');
+ const nav=mp.locator('.mobile-nav');
+ assert.equal(await nav.isVisible(),true);
+ assert.equal(await mp.locator('#home .blog-track .post-card:visible').count(),Math.min(totalPosts,6));
+ const navBefore=await nav.boundingBox();await mp.evaluate(()=>window.scrollTo(0,500));await mp.waitForTimeout(150);
+ const navAfter=await nav.boundingBox();assert.ok(Math.abs(navBefore.y-navAfter.y)<1);
+ await nav.locator('[data-tab="play"]').click();await mp.locator('#play.active').waitFor();
+ await mp.locator('#play .app-card[href="#smolpet"]').click();await mp.locator('#smolpet.active').waitFor();
+ await mp.waitForFunction(()=>getComputedStyle(document.querySelector('#smolpet .star')).backgroundImage.includes('lulu.webp'));
+ await nav.locator('[data-tab="blog"]').click();await mp.locator('#blog.active').waitFor();
+ assert.ok(await mp.locator('#header-back').isVisible());
+ const headerBack=await mp.locator('#header-back').boundingBox(),search=await mp.locator('#search-open').boundingBox();
+ assert.ok(Math.abs(headerBack.y+headerBack.height/2-search.y-search.height/2)<3);
+ await nav.locator('[data-tab="learn"]').click();await mp.locator('#learn.active').waitFor();
+ assert.ok(await mp.locator('#learn-content .card[href="#learning-system-design"]').isVisible());
+ await mp.goto('http://127.0.0.1:8766/#tiny-ceo');
  await waitForAtlasCache(mp);
  await mobile.setOffline(true);
  await mp.reload();
