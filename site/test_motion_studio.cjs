@@ -74,8 +74,9 @@ const waitForAtlasCache=page=>page.waitForFunction(async()=>{
  assert.equal(new Set(blogRows).size,totalPosts,'Blog must be one article per row');
  assert.ok(await page.locator('#blog-list').evaluate(el=>Math.abs(el.clientWidth-el.parentElement.clientWidth)<3));
  // Published articles have metadata pixel icons without redundant section buttons.
- assert.equal(await page.locator('#blog-list .post-card .post-tag-row .meta-pixel svg').count(),totalPosts);
+ assert.equal(await page.locator('#blog-list .post-card .post-tag-row .meta-pixel').count(),totalPosts);
  for(const slug of ['morning','alert','review','routing','smolprint','java-versions']){
+  assert.equal(await page.locator('#blog-list a[href="#post-'+slug+'"] .meta-pixel svg').count(),1);
   await page.goto('http://127.0.0.1:8766/#post-'+slug);
   const article=page.locator('#post-'+slug+'.active');
   await article.waitFor();
