@@ -25,6 +25,7 @@ function route(){
  let [page,anchor]=location.hash.slice(1).split('/');
  if(page==='skill'){page='skill-'+anchor;anchor=null;}
  if(page==='skills-hub')page='ai';
+ if(['slack-bot','cloud-agent'].includes(page)){page='ai-bots';anchor=null;}
  if(page==='ai'&&anchor){if(['harnesses','terminals','bots'].includes(anchor))page='ai-'+anchor;anchor=null;}
  document.querySelectorAll('.detail').forEach(el=>el.classList.remove('active'));
  const home=document.querySelector('#home'),head=document.querySelector('header'),detail=document.getElementById(page);
