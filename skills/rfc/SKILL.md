@@ -44,7 +44,7 @@ Include these details where relevant:
 - **Monitoring & deployment:** Use Signal / Dashboard or alert and Environment / Deploy and verify tables. Include rollback.
 - **Discussion notes:** Separate decisions, rationale and unresolved questions. Do not present recommendations as agreements.
 - **Appendix:** Include critical invariants and a local quick start with verified commands.
-- **Recommended build phases:** Use a Phase / Build / Done when / Estimate table. Mark unsupported estimates TBD and include implementation and review steps.
+- **Recommended build phases:** Use a Phase / Build / Done when / Estimate table. Mark unsupported estimates TBD (omit the estimate column when the owner requests no estimates). Include implementation and review steps.
 
 ## Screenshots, diagrams and examples
 
@@ -56,6 +56,10 @@ Include these details where relevant:
 
 ## Writing and review
 
+- Use point form by default: one idea per bullet; keep paragraphs to 1–2 short sentences. Bold only the key decision, term or risk (not full sentences).
+- Link relevant technical concepts and tools to verified official documentation at first mention; omit decorative, duplicate or inaccessible links. The RFC must stand on its own.
+- For high-level proposals aim for approximately 1,000 words excluding the appendix and code; scale only when complexity warrants it. Preserve the ten headings, use “Not applicable” where needed, and move implementation-level detail to an appendix rather than repeating it.
+- Review correctness and readability separately. Remove repeated explanations, long paragraphs and unnecessary tables. Preserve each technical decision, failure mode, security/data invariant and corresponding acceptance test when shortening. State exactly what was verified and what remains pending.
 - Follow the repository’s writing and visual style. Prefer short paragraphs, concrete nouns and tables for comparisons or contracts.
 - Derive file paths and shipped behavior from the project. Explain which statements are current behavior and which are proposals.
 - Preserve existing URLs when revising an RFC. Never alter a source template or copy its project-specific facts, approvals or identifiers.
