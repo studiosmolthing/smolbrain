@@ -73,6 +73,28 @@ const waitForAtlasCache=page=>page.waitForFunction(async()=>{
  const blogRows=await page.locator('#blog-list .post-card:visible').evaluateAll(cards=>cards.map(c=>Math.round(c.getBoundingClientRect().top)));
  assert.equal(new Set(blogRows).size,totalPosts,'Blog must be one article per row');
  assert.ok(await page.locator('#blog-list').evaluate(el=>Math.abs(el.clientWidth-el.parentElement.clientWidth)<3));
+ // Published articles have metadata pixel icons without redundant section buttons.
+ assert.equal(await page.locator('#blog-list .post-card .post-tag-row .meta-pixel').count(),totalPosts);
+ for(const slug of ['morning','alert','review','routing','smolprint','java-versions']){
+  assert.equal(await page.locator('#blog-list a[href="#post-'+slug+'"] .meta-pixel svg').count(),1);
+  await page.goto('http://127.0.0.1:8766/#post-'+slug);
+  const article=page.locator('#post-'+slug+'.active');
+  await article.waitFor();
+  assert.equal(await article.locator('.article-heading-meta .meta-pixel svg').count(),1);
+  assert.equal(await article.locator('.article-heading-row .article-title-icon').count(),0);
+  assert.equal(await article.locator('nav.note-shortcuts').count(),0);
+  assert.equal(await article.getByText('Article outline',{exact:true}).count(),0);
+ }
+ await page.goto('http://127.0.0.1:8766/#post-review');
+ await page.getByText('BirbBot: three RFC versions',{exact:false}).first().waitFor();
+ await page.locator('#post-review a[href="#ai-bots"]').click();
+ await page.locator('#ai-bots.active').waitFor();
+ await page.getByText('Implementation outline',{exact:false}).first().waitFor();
+ for(const alias of ['slack-bot','cloud-agent']){
+  await page.goto('http://127.0.0.1:8766/#'+alias);
+  await page.locator('#ai-bots.active').waitFor();
+ }
+ await page.goto('http://127.0.0.1:8766/#blog');
  await page.locator('#blog-list a[href="#post-java-versions"]').click();
  await page.locator('#post-java-versions.active').waitFor();
  await page.locator('#post-java-versions .bookmark').click();
@@ -90,6 +112,12 @@ const waitForAtlasCache=page=>page.waitForFunction(async()=>{
  await context.setOffline(true);
  await page.reload();
  await page.getByText('Interactive motion demo · no sign-in or backend required.').waitFor({timeout:30000});
+ await page.goto('http://127.0.0.1:8766/#home');
+ await page.goto('http://127.0.0.1:8766/#post-routing');
+ await page.reload();
+ await page.locator('#post-routing.active').waitFor();
+ await page.locator('#post-routing .office-figure').scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>document.querySelector('#post-routing .office-figure img').naturalWidth>0);
  await page.goto('http://127.0.0.1:8766/#home');
  await page.getByRole('button',{name:'Search knowledge base'}).click();
  await page.locator('#search-input').fill('PWA');
@@ -124,6 +152,18 @@ const waitForAtlasCache=page=>page.waitForFunction(async()=>{
  assert.ok(await mp.locator('#header-back').isVisible());
  const headerBack=await mp.locator('#header-back').boundingBox(),search=await mp.locator('#search-open').boundingBox();
  assert.ok(Math.abs(headerBack.y+headerBack.height/2-search.y-search.height/2)<3);
+ // Verify selected metadata icon layout and diagrams at mobile width, including dark mode.
+ await mp.emulateMedia({reducedMotion:'reduce'});
+ for(const slug of ['review','alert','morning','routing','smolprint']){
+  await mp.goto('http://127.0.0.1:8766/#post-'+slug);
+  await mp.locator('#post-'+slug+'.active').waitFor();
+  assert.equal(await mp.locator('#post-'+slug+' .meta-pixel .spark').evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.ok(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ await mp.goto('http://127.0.0.1:8766/#ai-bots');
+ await mp.locator('#ai-bots.active').waitFor();
+ await mp.locator('.toggle').click();
+ assert.ok(await mp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await nav.locator('[data-tab="learn"]').click();await mp.locator('#learn.active').waitFor();
  assert.ok(await mp.locator('#learn-content .card[href="#learning-system-design"]').isVisible());
  await mp.goto('http://127.0.0.1:8766/#tiny-ceo');

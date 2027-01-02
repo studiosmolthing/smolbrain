@@ -84,6 +84,10 @@ def markdown(text: str, prefix="note") -> str:
         return "".join(out), index
     while i < len(lines):
         line = lines[i]
+        if match := re.fullmatch(r"\{\{figure:([a-z0-9-]+)\}\}", line):
+            figure = ROOT / "site/blog-figures" / (match[1] + ".html")
+            result.append(figure.read_text(encoding="utf-8"))
+            i += 1; continue
         if line.startswith("# "):
             i += 1; continue
         if line.startswith("```"):
@@ -109,6 +113,11 @@ def markdown(text: str, prefix="note") -> str:
                 i += 1
             rows.append("</tbody></table></div>")
             result.append("".join(rows)); continue
+        elif re.match(r"^\d+\. ", line):
+            ordered = ["<ol>"]
+            while i < len(lines) and (number := re.match(r"^\d+\. (.*)$", lines[i])):
+                ordered.append("<li>" + inline(number[1]) + "</li>"); i += 1
+            result.append("".join(ordered) + "</ol>"); continue
         elif (item := list_item(line)):
             nested, i = render_list(i, len(item[1])); result.append(nested); continue
         elif line.startswith("## "):
@@ -159,22 +168,29 @@ def skill_cards(skills):
     ) + '</div>'
 
 
+def post_icon(post):
+    """Metadata icon: a checked local SVG, or the post's existing emoji."""
+    path = ROOT / "site/blog-icons" / (post["slug"] + ".svg")
+    icon = path.read_text(encoding="utf-8").strip() if path.is_file() else escape(post["emoji"])
+    return f'<span class="meta-pixel" aria-hidden="true">{icon}</span>'
+
+
 def post_card(post):
-    title, summary, emoji = (escape(post[k]) for k in ("title","summary","emoji"))
+    title, summary = (escape(post[k]) for k in ("title","summary"))
     slug, topic, day = post["slug"], post["topic"], post["day"]
     display_date = f"{day.day} {day.strftime('%b %Y')}"
     status = escape(post["status"])
     minutes = int(post["read_minutes"])
     return (f'<a class="post-card post-{topic}" href="#post-{slug}" data-date="{day.isoformat()}" data-topic="{topic}">'
-            f'<div class="post-info"><div class="post-copy"><div class="post-title-line"><span class="post-emoji" aria-hidden="true">{emoji}</span><h3>{title}</h3></div>'
-            f'<div class="post-tag-row"><span class="post-tag">{TOPICS[topic]}</span></div><p>{summary}</p><div class="post-meta"><span class="byline">Written by CEO</span><span>·</span><time datetime="{day.isoformat()}">{display_date}</time><span>·</span><span>Est. {minutes} min read</span><span>·</span><span>{status}</span></div></div></div></a>')
+            f'<div class="post-info"><div class="post-copy"><div class="post-title-line"><h3>{title}</h3></div>'
+            f'<div class="post-tag-row">{post_icon(post)}<span class="post-tag">{TOPICS[topic]}</span></div><p>{summary}</p><div class="post-meta"><span class="byline">Written by CEO</span><span>·</span><time datetime="{day.isoformat()}">{display_date}</time><span>·</span><span>Est. {minutes} min read</span><span>·</span><span>{status}</span></div></div></div></a>')
 
-def article_header(post, title, intro, emoji, status, display_date):
+def article_header(post, title, intro, status, display_date):
     topic = post["topic"]
     return (f'<div class="article-heading"><div class="article-heading-row">'
-            f'<span class="icon peach article-title-icon" aria-hidden="true"><span>{emoji}</span></span><h1>{title}</h1>'
+            f'<h1>{title}</h1>'
             '<button type="button" class="bookmark" aria-label="Bookmark article" aria-pressed="false">♡ Save</button></div>'
-            f'<div class="article-heading-meta"><span class="post-tag post-{topic}">{TOPICS[topic]}</span>'
+            f'<div class="article-heading-meta">{post_icon(post)}<span class="post-tag post-{topic}">{TOPICS[topic]}</span>'
             f'<p class="post-meta article-meta"><span class="byline">Written by CEO</span>'
             f'<time datetime="{post["day"].isoformat()}">{display_date}</time>'
             f'<span>Est. {int(post["read_minutes"])} min read</span><span class="chip">{status}</span></p></div>'
@@ -183,12 +199,12 @@ def article_header(post, title, intro, emoji, status, display_date):
 
 def post_detail(post):
     slug, day = post["slug"], post["day"]
-    title, intro, emoji, status = (escape(post.get(k, post["summary"] if k == "intro" else "")) for k in ("title","intro","emoji","status"))
+    title, intro, status = (escape(post.get(k, post["summary"] if k == "intro" else "")) for k in ("title","intro","status"))
     display_date = f"{day.day} {day.strftime('%b %Y')}"
     if post.get("layout") == "cards":
-        return card_article(post, title, intro, emoji, status, display_date)
+        return card_article(post, title, intro, status, display_date)
     return (f'<div class="detail" id="post-{slug}"><a class="back" href="#blog">← Back to blog</a>'
-            + article_header(post, title, intro, emoji, status, display_date)
+            + article_header(post, title, intro, status, display_date)
             + f'<div class="panel note-body" id="story-{slug}">{markdown(post["body"],"post-"+slug)}</div></div>')
 
 
@@ -204,9 +220,9 @@ def compare_code_examples(html):
         html, flags=re.S)
 
 
-def card_article(post, title, intro, emoji, status, display_date):
-    """Article layout using the existing SmolBrain section and shortcut components."""
-    slug, topic = post["slug"], post["topic"]
+def card_article(post, title, intro, status, display_date):
+    """Article layout using the existing SmolBrain section components."""
+    slug = post["slug"]
     page = f"post-{slug}"
     sections = []
     fenced = False
@@ -218,22 +234,19 @@ def card_article(post, title, intro, emoji, status, display_date):
         elif sections:
             sections[-1][1].append(line)
     palette = ("#B2E0D4", "#DFF0C4", "#F7D3B5", "#BFDCE8", "#EFA9A6")
-    shortcuts, blocks = [], []
+    blocks = []
     for i, (heading, lines) in enumerate(sections):
         anchor = f"{page}-section-{i+1}"
         color = palette[i % len(palette)]
         label = re.sub(r"^\d+\s*·\s*", "", heading)
-        shortcuts.append(f'<a class="note-shortcut" style="--note-color:{color}" href="#{page}/{anchor}">{escape(label)}</a>')
         content = chr(10).join(lines)
-        if slug != "smolprint":
-            content = compare_code_examples(markdown(content, anchor))
+        content = compare_code_examples(markdown(content, anchor))
         blocks.append(f'<section class="article-section" id="{anchor}" style="--section-color:{color}">'
                       f'<h2 class="section-anchor"><span class="article-number">{i+1:02d}</span>{escape(label)}</h2>'
                       f'<div class="panel note-body">{content}</div></section>')
     return (f'<div class="detail article-home-style" id="{page}">'
             '<a class="back" href="#blog">← Back to blog</a>'
-            + article_header(post, title, intro, emoji, status, display_date)
-            + f'<nav aria-label="Article sections" class="note-shortcuts">{"".join(shortcuts)}</nav>'
+            + article_header(post, title, intro, status, display_date)
             + f'<div class="article-sections" id="story-{slug}">{"".join(blocks)}</div></div>')
 
 
